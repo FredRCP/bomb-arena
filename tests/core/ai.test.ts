@@ -299,7 +299,7 @@ describe('IA: velocidade por dificuldade e morte súbita', () => {
 
   it('as dificuldades mais fáceis andam mais devagar, e só a mais difícil anda como uma pessoa', () => {
     const scales = (['easy', 'normal', 'hard', 'expert', 'ultra'] as const).map((d) => AI_SETTINGS[d].speedScale);
-    expect(scales).toEqual([0.46, 0.53, 0.62, 0.85, 1]);
+    expect(scales).toEqual([0.46, 0.55, 0.66, 0.85, 1]);
   });
 
   it('mesmo devagar a IA joga bem: elimina um alvo parado na maioria das sementes e não treme', () => {

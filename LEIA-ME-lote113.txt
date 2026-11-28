@@ -1,3 +1,0 @@
-LOTE 113 (depois do 112)
-Ilha dos Piratas Grande e Pista de Corrida Grande (19 x 13, ate 7 jogadores) + previas na escolha de fase.
-Testes: 654. Nao commitei nada.

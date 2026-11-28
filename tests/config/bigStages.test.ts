@@ -6,7 +6,7 @@ describe('arenas grandes (19 x 13)', () => {
   const bigs = STAGES.filter((stage) => stage.id.endsWith('19'));
 
   it('todas as fases com versão grande: todas as fases com tema próprio', () => {
-    expect(bigs.map((stage) => stage.id).sort()).toEqual(['egypt19', 'ice19', 'jungle19', 'pirates19', 'playground19', 'racing19', 'sea19', 'temple19', 'train19', 'volcano19']);
+    expect(bigs.map((stage) => stage.id).sort()).toEqual(['construction19', 'egypt19', 'ice19', 'jungle19', 'pirates19', 'playground19', 'racing19', 'sea19', 'temple19', 'train19', 'volcano19']);
     for (const stage of bigs) {
       expect(stage.cols).toBe(19);
       expect(stage.rows).toBe(13);

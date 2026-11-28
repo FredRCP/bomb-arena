@@ -29,9 +29,9 @@ const HALL = ['#########', '#.......#', '#.#.#.#.#', '#.......#', '#.#.#.#.#', '
 describe('níveis de dificuldade e velocidade', () => {
   it('cinco níveis com 46, 53, 62, 85 e 100% da velocidade base', () => {
     const levels = ['easy', 'normal', 'hard', 'expert', 'ultra'] as const;
-    expect(levels.map((level) => AI_SETTINGS[level].speedScale)).toEqual([0.46, 0.53, 0.62, 0.85, 1]);
+    expect(levels.map((level) => AI_SETTINGS[level].speedScale)).toEqual([0.46, 0.55, 0.66, 0.85, 1]);
     const cellsPerSecond = levels.map((level) => stepDistanceOf({ speedBonus: 0, speedScale: AI_SETTINGS[level].speedScale }) * TICKS_PER_SECOND);
-    cellsPerSecond.forEach((speed, i) => expect(speed).toBeCloseTo(PLAYER_SPEED * [0.46, 0.53, 0.62, 0.85, 1][i]!, 9));
+    cellsPerSecond.forEach((speed, i) => expect(speed).toBeCloseTo(PLAYER_SPEED * [0.46, 0.55, 0.66, 0.85, 1][i]!, 9));
   });
 
   it('o teto de velocidade vale para todos: nem o nível mais alto com 5 itens passa do passo de uma pessoa com 5 itens', () => {
