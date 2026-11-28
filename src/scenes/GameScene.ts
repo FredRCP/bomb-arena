@@ -47,6 +47,7 @@ import { TOP_HEIGHT, placeArena, sideWidthFor } from '../render/layout';
 import { HazardsView } from '../render/HazardsView';
 import { MummyView } from '../render/MummyView';
 import { ScorpionView } from '../render/ScorpionView';
+import { PiratesView } from '../render/PiratesView';
 import { SphinxView } from '../render/SphinxView';
 import { BraziersView } from '../render/BraziersView';
 import { ElephantView } from '../render/ElephantView';
@@ -115,6 +116,7 @@ export class GameScene extends Phaser.Scene {
   private hazardsView!: HazardsView;
   private mummyView: MummyView | null = null;
   private scorpionView: ScorpionView | null = null;
+  private piratesView: PiratesView | null = null;
   private sphinxView: SphinxView | null = null;
   private braziersView: BraziersView | null = null;
   private iceBlockView: IceBlockView | null = null;
@@ -266,6 +268,7 @@ export class GameScene extends Phaser.Scene {
     this.decoysView = new DecoysView(this, this.characters);
     this.mummyView = this.gameState.hazards?.mummy ? new MummyView(this, this.gameState) : null;
     this.scorpionView = this.gameState.hazards?.scorpions ? new ScorpionView(this) : null;
+    this.piratesView = this.gameState.hazards?.pirates ? new PiratesView(this) : null;
     this.sphinxView = this.gameState.hazards?.sphinxRage ? new SphinxView(this) : null;
     this.braziersView = theme.braziers ? new BraziersView(this, this.gameState.arena, theme) : null;
     this.elephantView = new ElephantView(this);
@@ -691,6 +694,9 @@ export class GameScene extends Phaser.Scene {
         this.cameras.main.shake(1500, 0.007); // a esfinge leva a explosão na cara: a tela toda treme
       }
       if (event.type === 'sphinxFired') heard.add('place');
+      if (event.type === 'tideWarn' || event.type === 'pirateWarn' || event.type === 'treasureAppeared') heard.add('tick');
+      if (event.type === 'tideFlood' || event.type === 'pirateSpawned' || event.type === 'kegPlaced') heard.add('place');
+      if (event.type === 'treasureOpened') heard.add('confirm');
       if (event.type === 'scorpionWarn') heard.add('tick'); // a terra treme
       if (event.type === 'scorpionSpawned') heard.add('place');
       if (event.type === 'mummyWarn') heard.add('tick'); // o sarcófago treme
@@ -788,6 +794,7 @@ export class GameScene extends Phaser.Scene {
     this.hazardsView.update(this.gameState);
     this.mummyView?.update(this.gameState);
     this.scorpionView?.update(this.gameState);
+    this.piratesView?.update(this.gameState);
     this.sphinxView?.update(this.gameState);
     this.braziersView?.update();
     this.iceBlockView?.update(this.gameState);

@@ -15,7 +15,7 @@ export function createScorpions(): ScorpionState {
 
 const DIRS: ReadonlyArray<readonly [number, number]> = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 
-function walkable(state: GameState, col: number, row: number): boolean {
+export function walkable(state: GameState, col: number, row: number): boolean {
   const { arena } = state;
   if (getCell(arena, col, row) !== 'empty') return false;
   const index = cellIndex(arena, col, row);
@@ -41,7 +41,7 @@ function pickCell(state: GameState, rng: () => number): { col: number; row: numb
   return pool.length === 0 ? null : pool[Math.floor(rng() * pool.length)]!;
 }
 
-function chooseStep(state: GameState, body: ScorpionBody): void {
+export function chooseStep(state: GameState, body: ScorpionBody): void {
   const rng = createRng(state.tick * 151 + body.col * 19 + body.row * 5 + body.id * 7);
   const options: Array<{ dx: number; dy: number; weight: number }> = [];
   for (const [dx, dy] of DIRS) {
@@ -73,8 +73,8 @@ function chooseStep(state: GameState, body: ScorpionBody): void {
   body.dy = pick.dy;
 }
 
-function move(state: GameState, body: ScorpionBody): void {
-  body.progress += SCORPION_SPEED;
+export function move(state: GameState, body: ScorpionBody, speed: number = SCORPION_SPEED): void {
+  body.progress += speed;
   const moving = body.tcol !== body.col || body.trow !== body.row;
   if (moving && !walkable(state, body.tcol, body.trow)) {
     [body.col, body.tcol] = [body.tcol, body.col];

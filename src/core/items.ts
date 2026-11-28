@@ -5,6 +5,7 @@ import {
   MIN_SPEED_BONUS,
   BOMB_RANGE_CAP,
   ITEM_DROP_CHANCE,
+  ITEM_DROP_CHANCE_BIG,
   ITEM_WEIGHTS,
   MAX_BOMBS_CAP,
   SPEED_ITEMS_CAP,
@@ -304,5 +305,5 @@ export function maybeHideItem(state: GameState, col: number, row: number, rng: (
   if (state.hiddenItems.some((item) => item.col === col && item.row === row)) return;
   const roll = rng();
   const kindRoll = rng();
-  if (roll < ITEM_DROP_CHANCE) state.hiddenItems.push({ col, row, kind: pickKind(kindRoll) });
+  if (roll < (state.arena.cols >= 19 ? ITEM_DROP_CHANCE_BIG : ITEM_DROP_CHANCE)) state.hiddenItems.push({ col, row, kind: pickKind(kindRoll) });
 }

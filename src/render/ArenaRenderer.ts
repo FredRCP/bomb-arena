@@ -46,7 +46,8 @@ function drawBlock(g: Graphics, x: number, y: number): void {
 
 /** Põe uma parede em imagem: base alinhada ao pé da célula, subindo um pouco para cima (visão de frente). */
 function addWallImage(scene: Phaser.Scene, theme: ThemeDef, col: number, row: number, depth: number): Phaser.GameObjects.Image {
-  const image = scene.add.image((col + 0.5) * TILE_SIZE, (row + 1) * TILE_SIZE - 1, themeKey(theme, 'wall')).setOrigin(0.5, 1).setDepth(depth);
+  const second = theme.wallVariant && has(scene, theme, 'wall2') && (col * 7 + row * 13) % 5 < 2;
+  const image = scene.add.image((col + 0.5) * TILE_SIZE, (row + 1) * TILE_SIZE - 1, themeKey(theme, second ? 'wall2' : 'wall')).setOrigin(0.5, 1).setDepth(depth);
   image.setScale(theme.wallWidth / image.width);
   return image;
 }

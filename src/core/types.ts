@@ -175,6 +175,25 @@ export interface ScorpionBody {
   dy: number;
 }
 
+/** Ilha dos Piratas: a maré (sobe por um lado, empurra e deixa caixotes), os piratas visitantes e o baú do tesouro. */
+export interface TideState {
+  phase: 'idle' | 'warn' | 'flood';
+  timer: number;
+  /** Lado de onde a água vem: -1 = esquerda, 1 = direita. Sorteado a cada maré. */
+  side: -1 | 1;
+  cycle: number;
+}
+export interface PirateKeg {
+  col: number;
+  row: number;
+  ticks: number;
+}
+export interface PiratesState {
+  tide: TideState;
+  crew: { timer: number; warning: { col: number; row: number; ticks: number } | null; list: Array<ScorpionBody & { stay: number; kegIn: number }>; kegs: PirateKeg[]; nextId: number };
+  treasure: { timer: number; cell: { col: number; row: number } | null; ticks: number; opened: number };
+}
+
 export interface ScorpionState {
   /** Passos até o próximo escorpião sair da terra. */
   timer: number;
@@ -359,6 +378,16 @@ export type GameEvent =
   /** Múmia: o sarcófago avisa, a múmia saiu, enfaixou alguém ou foi desfeita por uma explosão. */
   | { type: 'sphinxHit' }
   | { type: 'sphinxFired'; rows: number[] }
+  | { type: 'tideWarn'; side: -1 | 1 }
+  | { type: 'tideFlood'; side: -1 | 1 }
+  | { type: 'tideEbb'; side: -1 | 1 }
+  | { type: 'pirateWarn'; col: number; row: number }
+  | { type: 'pirateSpawned'; col: number; row: number }
+  | { type: 'pirateLeft'; col: number; row: number }
+  | { type: 'pirateKilled'; col: number; row: number }
+  | { type: 'kegPlaced'; col: number; row: number }
+  | { type: 'treasureAppeared'; col: number; row: number }
+  | { type: 'treasureOpened'; playerId: PlayerId; col: number; row: number }
   | { type: 'scorpionWarn'; col: number; row: number }
   | { type: 'scorpionSpawned'; col: number; row: number }
   | { type: 'scorpionKilled'; col: number; row: number }
@@ -466,6 +495,8 @@ export interface HazardsState {
   mummy?: MummyState;
   /** Templo Perdido: os escorpiões. */
   scorpions?: ScorpionState;
+  /** Ilha dos Piratas: maré, piratas e tesouro. */
+  pirates?: PiratesState;
   /** Egito: a fúria da esfinge. */
   sphinxRage?: SphinxState;
   /** Células (índices) que começaram com bloco: é nelas que a neve faz blocos novos crescerem. */

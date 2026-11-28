@@ -1,3 +1,4 @@
+import { ITEM_DROP_CHANCE_BIG } from '../config/items';
 import { DEFAULT_BOMB_RANGE, DEFAULT_MAX_BOMBS } from '../config/bombs';
 import { ARENA_SYMMETRIC, DEFAULT_SEED } from '../config/arena';
 import { centerSpawn, createArena, midSpawnCells, spawnCells } from './arena';
@@ -119,7 +120,7 @@ export function createGameState(options: GameOptions = {}): GameState {
     hiddenItems:
       options.items === false
         ? []
-        : generateHiddenItems(arena, options.seed ?? DEFAULT_SEED, options.symmetric ?? ARENA_SYMMETRIC),
+        : generateHiddenItems(arena, options.seed ?? DEFAULT_SEED, options.symmetric ?? ARENA_SYMMETRIC, arena.cols >= 19 ? ITEM_DROP_CHANCE_BIG : undefined),
     events: [],
     round: createRound(options.roundTicks),
     sidelineEnabled: options.sideline ?? true,

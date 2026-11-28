@@ -329,9 +329,11 @@ export class ExtraHazardsView {
     const w = state.arena.cols * TILE_SIZE;
     const h = state.arena.rows * TILE_SIZE;
     return [
-      { x: -110, y: h * 0.27, dir: 1 },
-      { x: -110, y: h * 0.73, dir: 1 },
-      { x: w + 110, y: h * 0.5, dir: -1 },
+      { x: -110, y: h * 0.18, dir: 1 },
+      { x: -110, y: h * 0.5, dir: 1 },
+      { x: -110, y: h * 0.82, dir: 1 },
+      { x: w + 110, y: h * 0.34, dir: -1 },
+      { x: w + 110, y: h * 0.66, dir: -1 },
     ];
   }
 
@@ -371,10 +373,10 @@ export class ExtraHazardsView {
   private drawCannon(g: Phaser.GameObjects.Graphics, top: Phaser.GameObjects.Graphics, state: GameState, cannon: NonNullable<GameState['hazards']>['cannon'] & object): void {
     const t = state.tick;
     const spots = this.cannonSpots(state);
-    const recoil = [0, 0, 0];
-    const flash = [0, 0, 0];
+    const recoil = [0, 0, 0, 0, 0];
+    const flash = [0, 0, 0, 0, 0];
     for (const shot of cannon.shots) {
-      const idx = (shot.col + shot.row) % 3;
+      const idx = (shot.col + shot.row) % 5;
       const age = CANNON_FALL_TICKS - shot.ticks;
       recoil[idx] = Math.max(recoil[idx], 16 * Math.max(0, 1 - age / 16));
       flash[idx] = Math.max(flash[idx], Math.max(0, 1 - age / 10));
@@ -396,7 +398,7 @@ export class ExtraHazardsView {
       const blink = shot.ticks < 40 && Math.floor(t / 4) % 2 === 0;
       g.fillStyle(0x1b0a05, 0.15 + 0.4 * progress).fillCircle(tx, ty + 4, 10 + 26 * progress);
       g.lineStyle(3, blink ? 0xffe066 : 0xff7a1a, 0.5 + 0.4 * progress).strokeCircle(tx, ty + 4, 12 + 26 * progress);
-      const s = spots[(shot.col + shot.row) % 3];
+      const s = spots[(shot.col + shot.row) % 5]!;
       const sx = s.x + s.dir * 62;
       const sy = s.y - 16;
       const bx = sx + (tx - sx) * progress;

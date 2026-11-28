@@ -5,6 +5,7 @@ import { applyExtraHazards, updateExtraHazards } from './extraHazards';
 import { dropPowerups, EVENT_ITEM_GRACE_TICKS, maybeHideItem, revealItem, sweepItems } from './items';
 import { bodyOverlapsCell, collidesAt } from './movement';
 import { createMummy, updateMummy } from './mummy';
+import { createPirates, updatePirates } from './pirates';
 import { createScorpions, killScorpions, updateScorpions } from './scorpion';
 import { createSphinx, updateSphinx } from './sphinx';
 import { createRng } from './random';
@@ -58,6 +59,8 @@ export interface HazardOptions {
   mummy?: boolean;
   /** Escorpiões que saem do chão e atordoam. */
   scorpions?: boolean;
+  /** Ilha dos Piratas: maré, piratas visitantes e baú do tesouro. */
+  pirates?: boolean;
   /** Egito: explosão na cara da esfinge dispara flechas mortais em 3 fileiras. */
   sphinxRage?: boolean;
   /** Vulcão de pedra 3 x 3 no meio da arena, que entra em erupção lançando bolas de lava. */
@@ -356,6 +359,7 @@ export function createHazards(arena: Arena, options: HazardOptions | undefined, 
   }
   if (options.mummy) hazards.mummy = createMummy();
   if (options.scorpions) hazards.scorpions = createScorpions();
+  if (options.pirates) hazards.pirates = createPirates();
   if (options.sphinxRage) hazards.sphinxRage = createSphinx();
   applyExtraHazards(arena, options, seed, hazards);
   return hazards;
@@ -376,6 +380,7 @@ export function updateHazards(state: GameState): void {
   updateRollers(state);
   updateMummy(state, rollerRate(state));
   updateScorpions(state, rollerRate(state));
+  updatePirates(state);
   updateSphinx(state);
   updateRegrow(state);
   updateBoulder(state);

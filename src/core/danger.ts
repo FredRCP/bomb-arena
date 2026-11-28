@@ -114,6 +114,21 @@ export function buildHazards(state: GameState, extraBomb?: BombState, selfId?: P
     }
   }
 
+  // Ilha dos Piratas: barril de pólvora (explode em cruz) e a água da maré são perigos para a IA.
+  for (const keg of state.hazards?.pirates?.crew.kegs ?? []) {
+    for (const [dc, dr] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+      const col = keg.col + dc;
+      const row = keg.row + dr;
+      if (col < 0 || row < 0 || col >= arena.cols || row >= arena.rows || getCell(arena, col, row) === 'wall') continue;
+      windows[cellIndex(arena, col, row)]!.push([Math.max(0, keg.ticks - 6), keg.ticks + 12]);
+    }
+  }
+  for (const pirate of state.hazards?.pirates?.crew.list ?? []) {
+    for (const [mc, mr] of [[pirate.col, pirate.row], [pirate.tcol, pirate.trow]] as const) {
+      windows[cellIndex(arena, mc, mr)]!.push([0, 30]);
+    }
+  }
+
   // Vulcão: a célula onde a bola vai cair é perigosa no instante da queda; a lava que vai escorrer logo também.
   const volcano = state.hazards?.volcano;
   if (volcano) for (const shot of volcano.shots) windows[cellIndex(arena, shot.col, shot.row)]!.push([Math.max(0, shot.ticks - 6), shot.ticks + 12]);

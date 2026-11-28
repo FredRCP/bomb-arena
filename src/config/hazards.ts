@@ -96,9 +96,9 @@ export const BRIDGE_DOWN_TICKS = 10 * 60;
 
 /** Ilha dos Piratas: canhões do navio. Primeiro tiro com 30 s e depois a cada 30 s; 3 balas por salva, sombra no chão 2 s antes. */
 export const CANNON_FIRST_TICKS = 30 * 60;
-export const CANNON_PERIOD_TICKS = 30 * 60;
-export const CANNON_SHOTS = 3;
-export const CANNON_SHOT_GAP = 40;
+export const CANNON_PERIOD_TICKS = 24 * 60;
+export const CANNON_SHOTS = 5;
+export const CANNON_SHOT_GAP = 30;
 export const CANNON_FALL_TICKS = 120;
 
 /**
@@ -194,3 +194,27 @@ export const SPHINX_ARROW_ROWS = 3;
 export const SPHINX_COOLDOWN_TICKS = 25 * 60;
 /** Quanto tempo a esfinge fica vermelha depois de acertada (passos). */
 export const SPHINX_RED_TICKS = 3 * 60;
+
+// Ilha dos Piratas: 5 canhões (salvas de 5), maré, piratas visitantes e baú do tesouro.
+export const PIRATE_CANNON_SPOTS = 5;
+/** Maré: sobe por um lado da ilha, empurra quem está na água e, ao baixar, deixa caixotes novos na areia. */
+export const TIDE_FIRST_TICKS = 35 * 60;
+export const TIDE_PERIOD_TICKS = 32 * 60;
+export const TIDE_WARN_TICKS = 150;
+export const TIDE_FLOOD_TICKS = 8 * 60;
+export const TIDE_WIDTH = 3;
+export const TIDE_PUSH = 0.028;
+export const TIDE_CRATES = 4;
+/** Piratas: aparecem na beira, andam deixando barris de pólvora que explodem em cruz e vão embora. */
+export const PIRATE_MAX = 2;
+export const PIRATE_FIRST_TICKS = 40 * 60;
+export const PIRATE_RESPAWN_TICKS = 28 * 60;
+export const PIRATE_WARN_TICKS = 90;
+export const PIRATE_SPEED = 0.026;
+export const PIRATE_STAY_TICKS = 22 * 60;
+export const PIRATE_KEG_EVERY_TICKS = 5 * 60;
+export const PIRATE_KEG_FUSE_TICKS = 150;
+/** Baú do tesouro: aparece numa célula livre; quem pisa leva um prêmio raro. */
+export const TREASURE_FIRST_TICKS = 50 * 60;
+export const TREASURE_STAY_TICKS = 26 * 60;
+export const TREASURE_RESPAWN_TICKS = 48 * 60;

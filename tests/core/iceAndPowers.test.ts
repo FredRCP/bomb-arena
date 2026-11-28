@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { ICE_CRACK_LEVELS } from '../../src/config/hazards';
+import { ICE_CRACK_LEVELS, TIDE_FLOOD_TICKS, TIDE_WARN_TICKS } from '../../src/config/hazards';
 import { ELEPHANT_SPEED, POWER_CHARGE_TICKS } from '../../src/config/powers';
 import { AIRPLANE_BOMBS, AIRPLANE_LAPS, AIRPLANE_LAP_TICKS, CONFUSE_POWER_TICKS, FREEZE_POWER_TICKS, GHOST_POWER_TICKS, SHIELD_POWER_TICKS } from '../../src/config/powers';
 import { stageById } from '../../src/config/stages';
-import { aiShouldUsePower, createGameState, drainEvents, getCell, givePower, powerFraction, powerReady, step, createAi, iglooCells, placeBomb, pyramidExitCells, pyramidOrigin, pyramidTunnelCells, pyramidWallCells, slipperyCells, rollerRate } from '../../src/core';
+import { aiShouldUsePower, cellIndex, tideColumns, createGameState, drainEvents, getCell, givePower, powerFraction, powerReady, step, createAi, iglooCells, placeBomb, pyramidExitCells, pyramidOrigin, pyramidTunnelCells, pyramidWallCells, slipperyCells, rollerRate } from '../../src/core';
 import type { GameState } from '../../src/core';
 import { stateFromText } from '../helpers/stateFromText';
 
@@ -856,5 +856,87 @@ describe('Egito: fúria da esfinge', () => {
     p.y = sp.rows[0]! + 0.5;
     for (let k = 0; k < 300; k++) step(state);
     expect(p.alive).toBe(true);
+  });
+});
+
+describe('Ilha dos Piratas: maré, piratas e tesouro', () => {
+  const make = (): GameState => createGameState({ players: 2, enemies: 0, seed: 7, items: false, hazards: { pirates: true, cannons: true } });
+  const runTicks = (state: GameState, n: number): void => {
+    for (let i = 0; i < n; i++) {
+      state.round.phase = 'playing';
+      step(state, {});
+    }
+  };
+
+  it('a maré avisa, alaga um lado por 8 s, empurra quem está na água e depois deixa caixotes', () => {
+    const state = make();
+    const tide = state.hazards!.pirates!.tide;
+    tide.timer = 2;
+    const events: string[] = [];
+    runTicks(state, 3);
+    expect(tide.phase).toBe('warn');
+    runTicks(state, TIDE_WARN_TICKS + 1);
+    expect(tide.phase).toBe('flood');
+    const cols = tideColumns(state.arena.cols, tide.side);
+    const victim = state.players[0]!;
+    victim.x = cols[0]! + 0.5;
+    victim.y = 1.5;
+    state.arena.cells[cellIndex(state.arena, cols[0]!, 1)] = 'empty';
+    const before = victim.x;
+    runTicks(state, 30);
+    expect(Math.sign(victim.x - before)).toBe(tide.side < 0 ? 1 : -1);
+    const blocksBefore = state.arena.cells.filter((c) => c === 'block').length;
+    runTicks(state, TIDE_FLOOD_TICKS);
+    expect(tide.phase).toBe('idle');
+    events.push(String(state.arena.cells.filter((c) => c === 'block').length));
+    expect(state.arena.cells.filter((c) => c === 'block').length).toBeGreaterThan(blocksBefore);
+  });
+
+  it('o pirata sai da beira, deixa barril de pólvora que explode em cruz e é derrubado por fogo', () => {
+    const state = make();
+    const crew = state.hazards!.pirates!.crew;
+    crew.timer = 1;
+    runTicks(state, 2);
+    expect(crew.warning).not.toBeNull();
+    runTicks(state, 95);
+    expect(crew.list.length).toBe(1);
+    const pirate = crew.list[0]!;
+    pirate.kegIn = 1;
+    runTicks(state, 3);
+    expect(crew.kegs.length).toBe(1);
+    const keg = crew.kegs[0]!;
+    const near = state.players[1]!;
+    near.x = keg.col + 0.5;
+    near.y = keg.row + 0.5;
+    keg.ticks = 2;
+    runTicks(state, 3);
+    expect(near.alive).toBe(false);
+    expect(crew.kegs.length).toBe(0);
+    state.flames.push({ col: Math.floor(pirate.x), row: Math.floor(pirate.y), ticksLeft: 20 } as never);
+    runTicks(state, 1);
+    expect(crew.list.length).toBe(0);
+  });
+
+  it('o baú do tesouro aparece e dá prêmio raro a quem pisa', () => {
+    const state = make();
+    const treasure = state.hazards!.pirates!.treasure;
+    treasure.timer = 1;
+    runTicks(state, 2);
+    expect(treasure.cell).not.toBeNull();
+    const who = state.players[0]!;
+    const bombs = who.maxBombs;
+    who.x = treasure.cell!.col + 0.5;
+    who.y = treasure.cell!.row + 0.5;
+    runTicks(state, 1);
+    expect(treasure.cell).toBeNull();
+    expect(who.maxBombs).toBe(bombs + 1);
+    expect(who.shieldTicks > 0 || who.heroTicks > 0 || who.vest).toBe(true);
+  });
+
+  it('arenas grandes escondem mais itens (22%)', () => {
+    const small = createGameState({ players: 2, seed: 5 });
+    const big = createGameState({ players: 2, seed: 5, cols: 19 } as never);
+    expect(big.arena.cols).toBe(19);
+    expect(big.hiddenItems.length / big.arena.cells.filter((c) => c === 'block').length).toBeGreaterThan(small.hiddenItems.length / small.arena.cells.filter((c) => c === 'block').length);
   });
 });

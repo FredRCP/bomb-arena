@@ -265,7 +265,7 @@ function pickTarget(state: GameState, salt: number): Cell | null {
 }
 
 /** A bola cai: derruba o bloco, some com bombas e itens e elimina quem está na célula (o colete aguenta uma vez; escudo e herói protegem). */
-function impact(state: GameState, col: number, row: number, kind: 'volcano' | 'cannon'): void {
+export function impact(state: GameState, col: number, row: number, kind: 'volcano' | 'cannon'): void {
   const arena = state.arena;
   const index = cellIndex(arena, col, row);
   if (arena.cells[index] === 'block') {

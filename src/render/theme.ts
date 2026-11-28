@@ -16,6 +16,10 @@ export interface ThemeDef {
   wall: boolean;
   /** Largura (em pixels lógicos) com que a parede é desenhada; a altura segue a proporção da imagem. */
   wallWidth: number;
+  /** Há uma segunda imagem de parede (wall2.png) que alterna com a primeira? */
+  wallVariant?: boolean;
+  /** Ilha dos Piratas: pirata, barril de pólvora e baú do tesouro em imagem. */
+  pirates?: boolean;
   /** Quantas variações de bloco existem (block1.png, block2.png...). 0 = desenho provisório. */
   blockVariants: number;
   blockWidth: number;
@@ -71,7 +75,7 @@ export const THEMES: Record<string, ThemeDef> = {
   classic: { id: 'classic', frameFx: true, frameImages: true, floors: false, wall: true, wallWidth: 62, blockVariants: 1, blockWidth: 62, rubble: false, background: true, chips: [0xd9822b, 0xa65a1c, 0x6e3a12] },
   egypt: { id: 'egypt', floors: true, wall: true, wallWidth: 62, blockVariants: 3, blockWidth: 62, rubble: false, background: true, chips: [0xf3d896, 0xe0b868, 0xb88f46], borderAllGlyphs: true, borderGlyphs: 22, pyramid: true, floorFull: true, quicksand: true, sphinx: true, scrolls: true, mummy: true, braziers: true },
   temple: { id: 'temple', floors: true, wall: true, wallWidth: 62, blockVariants: 3, blockWidth: 62, rubble: false, background: true, chips: [0xc9965c, 0x9b6b3a, 0x5f8f3f], island: true },
-  pirates: { id: 'pirates', floors: true, wall: true, wallWidth: 62, blockVariants: 3, blockWidth: 62, rubble: false, background: true, chips: [0xb07a3c, 0x8a5a2a, 0xd9b36a] },
+  pirates: { id: 'pirates', pirates: true, wallVariant: true, floors: true, wall: true, wallWidth: 62, blockVariants: 3, blockWidth: 62, rubble: false, background: true, chips: [0xb07a3c, 0x8a5a2a, 0xd9b36a] },
   sea: { id: 'sea', floors: true, wall: true, wallWidth: 62, blockVariants: 3, blockWidth: 62, rubble: false, background: true, chips: [0xbdeeff, 0x7fd0f0, 0xe8fbff], bubbles: true },
   volcano: { id: 'volcano', floors: true, wall: true, wallWidth: 72, blockVariants: 3, blockWidth: 68, rubble: false, background: true, chips: [0xff7a1a, 0x9a5a38, 0x2a2228], volcano: true, embers: true },
   jungle: { id: 'jungle', floors: true, wall: true, wallWidth: 62, blockVariants: 3, blockWidth: 62, rubble: false, background: true, chips: [0x4c8f2f, 0x2f6b1f, 0x9bd16b] },
@@ -129,6 +133,14 @@ export function preloadThemes(scene: Phaser.Scene): void {
     if (theme.mummy) for (let i = 1; i <= 2; i++) add(`cocoon${i}`, `cocoon${i}.png`); // casulos que prendem o jogador
     if (theme.braziers) for (let i = 1; i <= 3; i++) add(`brazier${i}`, `brazier${i}.png`);
     if (theme.scrolls) add('scroll', 'scroll.png');
+    if (theme.wallVariant) add('wall2', 'wall2.png');
+    if (theme.pirates) {
+      for (let i = 1; i <= 6; i++) add(`pirate_walk${i}`, `pirate_walk${i}.png`);
+      add('pirate_idle', 'pirate_idle.png');
+      add('pirate_place', 'pirate_place.png');
+      add('keg', 'keg.png');
+      add('treasure', 'treasure.png');
+    }
     if (theme.island) {
       add('island', 'island.png');
       add('boulder', 'boulder.png');
