@@ -14,6 +14,9 @@ const FOG_TOTAL = FOG_POWER_TICKS;
 const FOG_BOLT_EVERY = 85;
 const FOG_BOLT_LIFE = 16;
 
+/** Largura do canhão em imagem, em pixels da arena. */
+const CANNON_SHOW_WIDTH = 185;
+
 export class ExtraHazardsView {
   private readonly g: Phaser.GameObjects.Graphics;
   private readonly top: Phaser.GameObjects.Graphics;
@@ -24,6 +27,9 @@ export class ExtraHazardsView {
   private brokenBridge?: Phaser.GameObjects.Image;
   /** Solta uma baforada de fumaça pela cratera do vulcão (nada acontece nas outras fases). */
   private spawnSmoke: (count?: number) => void = () => undefined;
+
+  /** Canhões da Ilha dos Piratas em imagem (um por posição; trocam entre parado e disparando). */
+  private readonly cannonImages: Phaser.GameObjects.Image[] = [];
 
   /** Imagens das poças de gosma (chave "col,row"). */
   private readonly slimeImages = new Map<string, Phaser.GameObjects.Image>();
@@ -381,7 +387,21 @@ export class ExtraHazardsView {
       recoil[idx] = Math.max(recoil[idx], 16 * Math.max(0, 1 - age / 16));
       flash[idx] = Math.max(flash[idx], Math.max(0, 1 - age / 10));
     }
+    const cannonKey = themeKey(themeById('pirates'), 'cannon');
+    const fireKey = themeKey(themeById('pirates'), 'cannon_fire');
+    const useImages = this.scene.textures.exists(cannonKey) && this.scene.textures.exists(fireKey);
     spots.forEach((s, i) => {
+      if (useImages) {
+        const firing = flash[i] > 0 || recoil[i] > 4;
+        let image = this.cannonImages[i];
+        if (!image) {
+          image = this.scene.add.image(0, 0, cannonKey).setOrigin(0.5, 1).setDepth(0.86);
+          this.cannonImages[i] = image;
+        }
+        image.setTexture(firing ? fireKey : cannonKey);
+        image.setScale((CANNON_SHOW_WIDTH / 430) * s.dir, CANNON_SHOW_WIDTH / 430).setPosition(s.x - s.dir * recoil[i] * 0.6, s.y + 44);
+        return;
+      }
       this.drawCannonBody(g, s.x, s.y, s.dir, recoil[i]);
       if (flash[i] > 0) {
         const mx = s.x + s.dir * 62;
@@ -399,8 +419,9 @@ export class ExtraHazardsView {
       g.fillStyle(0x1b0a05, 0.15 + 0.4 * progress).fillCircle(tx, ty + 4, 10 + 26 * progress);
       g.lineStyle(3, blink ? 0xffe066 : 0xff7a1a, 0.5 + 0.4 * progress).strokeCircle(tx, ty + 4, 12 + 26 * progress);
       const s = spots[(shot.col + shot.row) % 5]!;
-      const sx = s.x + s.dir * 62;
-      const sy = s.y - 16;
+      const k = CANNON_SHOW_WIDTH / 150;
+      const sx = s.x + s.dir * (useImages ? 51 * k : 62);
+      const sy = useImages ? s.y + 44 - 92 * k : s.y - 16;
       const bx = sx + (tx - sx) * progress;
       const by = sy + (ty - sy) * progress - Math.sin(Math.PI * progress) * 230;
       top.fillStyle(0x000000, 0.18).fillCircle(bx, sy + (ty - sy) * progress + 10, 10);

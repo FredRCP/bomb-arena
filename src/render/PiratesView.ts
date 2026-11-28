@@ -9,7 +9,7 @@ import { themeById, themeKey } from './theme';
 // Usa as imagens pirate_*, keg e treasure; sem elas, desenha em código.
 
 const WALK = 6;
-const PIRATE_SHOW_HEIGHT = 84; // altura do pirata na tela, em pixels
+const PIRATE_SHOW_HEIGHT = 108; // altura do pirata na tela, em pixels
 const PIRATE_FRAME_H = 222; // altura do desenho dentro do quadro de 240
 
 export class PiratesView {
