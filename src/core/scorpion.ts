@@ -147,3 +147,15 @@ export function updateScorpions(state: GameState, rate: number): void {
     }
   }
 }
+
+/** Evento do cenário (pedra rolando, bola de neve...) passa por cima: os escorpiões que `hit` pega morrem. */
+export function killScorpions(state: GameState, hit: (body: ScorpionBody) => boolean): void {
+  const sc = state.hazards?.scorpions;
+  if (!sc) return;
+  for (const body of [...sc.list]) {
+    if (!hit(body)) continue;
+    sc.list.splice(sc.list.indexOf(body), 1);
+    sc.timer = Math.max(sc.timer, SCORPION_RESPAWN_TICKS);
+    state.events.push({ type: 'scorpionKilled', col: Math.floor(body.x), row: Math.floor(body.y) });
+  }
+}

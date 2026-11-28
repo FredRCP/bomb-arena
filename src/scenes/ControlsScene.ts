@@ -7,12 +7,15 @@ import { TILE_SIZE } from '../render/ArenaRenderer';
 import { placeArena } from '../render/layout';
 import { addMenuBackground, addPanel } from '../render/menuBackground';
 import { bindPadHint } from '../input/padHints';
+import { CHARACTERS } from '../characters/characters';
+import { POWER_INFO } from '../characters/powerInfo';
+import { addCharacter } from '../render/CharacterView';
 
 const FONT = 'system-ui, "Segoe UI", Roboto, sans-serif';
 const WIDTH = ARENA_COLS * TILE_SIZE;
 const HEIGHT = ARENA_ROWS * TILE_SIZE;
 
-const PAGES = ['Teclado', 'Controle de videogame', 'Celular e tablet'] as const;
+const PAGES = ['Teclado', 'Controle de videogame', 'Celular e tablet', 'SUPER: a família', 'SUPER: os amigos'] as const;
 
 /**
  * Opções -> Controles: explica com desenhos as teclas, o controle de videogame e os toques na tela.
@@ -114,9 +117,9 @@ export class ControlsScene extends Phaser.Scene {
     this.key(250, 450, 'Espaço', 210);
     this.text(250, 502, 'bomba', 24, '#e3e7ff');
     this.key(180, 560, 'E');
-    this.text(180, 612, 'especial', 24, '#e3e7ff');
+    this.text(180, 612, 'ação', 24, '#e3e7ff');
     this.key(320, 560, 'F', 62, 0xffe66d);
-    this.text(320, 612, 'poder', 24, '#ffe66d');
+    this.text(320, 612, 'SUPER', 24, '#ffe66d');
     // Jogador 2
     this.panelTitle(710, 200, 'JOGADOR 2', '#ff8fa3');
     this.key(710, 270, '↑');
@@ -127,11 +130,11 @@ export class ControlsScene extends Phaser.Scene {
     this.key(710, 450, 'Enter', 150);
     this.text(710, 502, 'bomba', 24, '#e3e7ff');
     this.key(640, 560, '9');
-    this.text(640, 612, 'especial', 24, '#e3e7ff');
+    this.text(640, 612, 'ação', 24, '#e3e7ff');
     this.key(780, 560, '0', 62, 0xffe66d);
-    this.text(780, 612, 'poder', 24, '#ffe66d');
-    this.text(WIDTH / 2, 650, 'Especial: detonar bomba-relógio ou arremessar a bomba (com o item).', 21, '#e3e7ff');
-    this.text(WIDTH / 2, 680, 'Poder: o superpoder de cada personagem (ex.: o avião do Lucas), quando a barrinha enche.', 21, '#ffe66d');
+    this.text(780, 612, 'SUPER', 24, '#ffe66d');
+    this.text(WIDTH / 2, 650, 'Ação: detonar a bomba-relógio ou arremessar a bomba (com o item).', 21, '#e3e7ff');
+    this.text(WIDTH / 2, 680, 'SUPER: o superpoder de cada personagem (ex.: o avião do Lucas), quando a barrinha enche.', 21, '#ffe66d');
   }
 
   private pagePad(): void {
@@ -164,8 +167,8 @@ export class ControlsScene extends Phaser.Scene {
 
     this.text(cx - 330, 296, 'Direcional ou\nalavanca:\nandar', 24, '#e3e7ff');
     this.text(cx + 340, 296, 'A ou X:\nbomba', 24, '#51cf66');
-    this.text(cx + 340, 372, 'B ou Y:\nespecial\n(detonar/arremessar)', 22, '#ff8fa3');
-    this.text(cx - 350, 400, 'LB, RB, LT ou RT:\npoder do personagem\n(ex.: avião do Lucas)', 22, '#ffe66d');
+    this.text(cx + 340, 372, 'B ou Y:\nação\n(detonar/arremessar)', 22, '#ff8fa3');
+    this.text(cx - 350, 400, 'LB, RB, LT ou RT:\nSUPER do personagem\n(ex.: avião do Lucas)', 22, '#ffe66d');
     this.text(cx - 27, 462, 'Select: volta ao menu (com o jogo pausado)', 24, '#e3e7ff');
     this.text(cx + 27, 500, 'Start: pausa e continua', 24, '#e3e7ff');
     this.text(cx, 566, 'O controle 1 comanda o jogador 1, o controle 2 o jogador 2, e assim por diante.', 22, '#ffe66d');
@@ -188,11 +191,11 @@ export class ControlsScene extends Phaser.Scene {
     g.fillStyle(0xff6b6b, 0.85).fillCircle(725, 430, 44).lineStyle(4, 0xffffff, 0.8).strokeCircle(725, 430, 44);
     g.fillStyle(0xffd43b, 0.85).fillCircle(655, 340, 28).lineStyle(4, 0xffffff, 0.8).strokeCircle(655, 340, 28);
     this.text(725, 430, 'BOMBA', 19, '#ffffff');
-    this.text(655, 340, 'ESP.', 17, '#ffffff');
+    this.text(655, 340, 'AÇÃO', 16, '#ffffff');
     this.text(745, 236, 'II', 22, '#ffffff');
     this.text(235, 560, 'Arraste o dedo\nno canto esquerdo:\nandar', 22, '#e3e7ff');
     this.text(725, 575, 'Toque para colocar\numa bomba', 22, '#ff8fa3');
-    this.text(WIDTH / 2, 622, 'ESP.: especial (detonar ou arremessar).   II: pausa.', 22, '#e3e7ff');
+    this.text(WIDTH / 2, 622, 'AÇÃO: detonar ou arremessar.   SUPER: o superpoder do personagem.   II: pausa.', 22, '#e3e7ff');
     this.text(WIDTH / 2, 658, 'Arenas grandes (17 colunas ou mais) não aparecem no celular: ficariam pequenas demais.', 21, '#ffe66d');
   }
 
@@ -209,8 +212,25 @@ export class ControlsScene extends Phaser.Scene {
     );
     if (this.page === 0) this.pageKeyboard();
     else if (this.page === 1) this.pagePad();
-    else this.pageTouch();
-    this.keysStrip();
+    else if (this.page === 2) this.pageTouch();
+    else this.pageSuper(this.page === 3 ? 0 : 7);
+    if (this.page < 3) this.keysStrip();
+  }
+
+  /** Os superpoderes de 7 personagens (a partir de `from` na lista), cada um com o que faz e uma historinha. */
+  private pageSuper(from: number): void {
+    const group = CHARACTERS.filter((c) => c.power).slice(from, from + 7);
+    this.text(WIDTH / 2, 182, 'O SUPER carrega sozinho (a barrinha no alto) e se usa com F, 0, LB/RB ou o botão SUPER.', 18, '#ffe66d');
+    group.forEach((character, i) => {
+      const info = POWER_INFO[character.id];
+      const y = 250 + i * 72;
+      this.layer.push(addCharacter(this, character, 92, y, 27));
+      const label = this.text(150, y - 22, character.name, 24, '#ffffff', 0);
+      if (!info) return;
+      this.text(150 + label.width + 22, y - 22, info.name, 22, '#ffe66d', 0);
+      this.text(150, y + 2, info.what, 18, '#e3e7ff', 0);
+      this.text(150, y + 24, info.story, 17, '#9aa3d8', 0);
+    });
   }
 
   /** Teclas que valem durante a partida, para todos (no pé de todas as páginas). */

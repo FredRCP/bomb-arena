@@ -2,7 +2,7 @@ import { CANNON_FALL_TICKS, CANNON_FIRST_TICKS, CANNON_PERIOD_TICKS, CANNON_SHOT
 import { VEST_BREAK_SHIELD_TICKS } from '../config/items';
 import { cellIndex, getCell } from './arena';
 import { blockedCellsFor, walkThroughCellsFor } from './bombs';
-import { dropPowerups, revealItem } from './items';
+import { dropPowerups, EVENT_ITEM_GRACE_TICKS, revealItem, sweepItems } from './items';
 import { bodyOverlapsCell, movePlayer, stepDistanceOf } from './movement';
 import { createRng } from './random';
 import { createTraffic, updateTraffic } from './traffic';
@@ -164,10 +164,10 @@ function updateLava(state: GameState, lava: NonNullable<HazardsState['lava']>, o
     if (arena.cells[index] === 'block') {
       arena.cells[index] = 'empty';
       state.events.push({ type: 'blockDestroyed', col, row });
-      revealItem(state, col, row);
+      revealItem(state, col, row, EVENT_ITEM_GRACE_TICKS);
     }
     igniteBombs(state, col, row);
-    state.items = state.items.filter((item) => !(item.col === col && item.row === row));
+    sweepItems(state, (item) => item.col === col && item.row === row);
     for (const player of state.players) {
       if (!player.alive || player.shieldTicks > 0 || player.heroTicks > 0) continue;
       if (Math.floor(player.x) !== col || Math.floor(player.y) !== row) continue;
@@ -271,11 +271,11 @@ function impact(state: GameState, col: number, row: number, kind: 'volcano' | 'c
   if (arena.cells[index] === 'block') {
     arena.cells[index] = 'empty';
     state.events.push({ type: 'blockDestroyed', col, row });
-    revealItem(state, col, row);
+    revealItem(state, col, row, EVENT_ITEM_GRACE_TICKS);
   }
   if (kind === 'volcano') igniteBombs(state, col, row);
   else state.bombs = state.bombs.filter((bomb) => !(bomb.col === col && bomb.row === row));
-  state.items = state.items.filter((item) => !(item.col === col && item.row === row));
+  sweepItems(state, (item) => item.col === col && item.row === row);
   state.events.push({ type: kind === 'volcano' ? 'lavaImpact' : 'cannonImpact', col, row });
   for (const player of state.players) {
     if (!player.alive || player.shieldTicks > 0 || player.heroTicks > 0) continue;

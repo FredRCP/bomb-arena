@@ -2,10 +2,11 @@ import { BOULDER_FIRST_DELAY_TICKS, BOULDER_HIT_HALF, BOULDER_STUN_TICKS, BOULDE
 import type { TrafficKind } from '../config/hazards';
 import { cellIndex, getCell, isTunnel } from './arena';
 import { applyExtraHazards, updateExtraHazards } from './extraHazards';
-import { dropPowerups, maybeHideItem, revealItem } from './items';
+import { dropPowerups, EVENT_ITEM_GRACE_TICKS, maybeHideItem, revealItem, sweepItems } from './items';
 import { bodyOverlapsCell, collidesAt } from './movement';
 import { createMummy, updateMummy } from './mummy';
-import { createScorpions, updateScorpions } from './scorpion';
+import { createScorpions, killScorpions, updateScorpions } from './scorpion';
+import { createSphinx, updateSphinx } from './sphinx';
 import { createRng } from './random';
 import type { Arena, Cell, GameState, HazardsState, PlayerState } from './types';
 
@@ -57,6 +58,8 @@ export interface HazardOptions {
   mummy?: boolean;
   /** Escorpiões que saem do chão e atordoam. */
   scorpions?: boolean;
+  /** Egito: explosão na cara da esfinge dispara flechas mortais em 3 fileiras. */
+  sphinxRage?: boolean;
   /** Vulcão de pedra 3 x 3 no meio da arena, que entra em erupção lançando bolas de lava. */
   volcano?: boolean;
   /** Templo 3 x 3 no meio do abismo, com um túnel (a ponte do meio passa por dentro dele). Precisa de `chasm`. */
@@ -353,6 +356,7 @@ export function createHazards(arena: Arena, options: HazardOptions | undefined, 
   }
   if (options.mummy) hazards.mummy = createMummy();
   if (options.scorpions) hazards.scorpions = createScorpions();
+  if (options.sphinxRage) hazards.sphinxRage = createSphinx();
   applyExtraHazards(arena, options, seed, hazards);
   return hazards;
 }
@@ -372,6 +376,7 @@ export function updateHazards(state: GameState): void {
   updateRollers(state);
   updateMummy(state, rollerRate(state));
   updateScorpions(state, rollerRate(state));
+  updateSphinx(state);
   updateRegrow(state);
   updateBoulder(state);
   updateBridgeFall(state);
@@ -532,7 +537,7 @@ function updateRollers(state: GameState): void {
       if (ROLLER_BREAKS_BLOCKS && getCell(arena, cc, frontRow) === 'block') {
         arena.cells[cellIndex(arena, cc, frontRow)] = 'empty';
         state.events.push({ type: 'blockDestroyed', col: cc, row: frontRow });
-        revealItem(state, cc, frontRow);
+        revealItem(state, cc, frontRow, EVENT_ITEM_GRACE_TICKS);
       }
     }
     const entering = frontCol !== col || frontRow !== row;
@@ -635,13 +640,14 @@ function updateBoulder(state: GameState): void {
         if (getCell(arena, c, front) === 'block') {
           arena.cells[cellIndex(arena, c, front)] = 'empty';
           state.events.push({ type: 'blockDestroyed', col: c, row: front });
-          revealItem(state, c, front);
+          revealItem(state, c, front, EVENT_ITEM_GRACE_TICKS);
         }
       }
     }
     const under = (row: number): boolean => Math.abs(row + 0.5 - boulder.y) < 0.75;
     state.bombs = state.bombs.filter((bomb) => !(Math.abs(bomb.col - col) <= 1 && under(bomb.row)));
-    state.items = state.items.filter((item) => !(Math.abs(item.col - col) <= 1 && under(item.row)));
+    sweepItems(state, (item) => Math.abs(item.col - col) <= 1 && under(item.row));
+    killScorpions(state, (b) => Math.abs(Math.floor(b.x) - col) <= 1 && under(Math.floor(b.y)));
     for (const player of state.players) {
       if (!player.alive || player.shieldTicks > 0 || player.heroTicks > 0) continue;
       if (Math.abs(player.x - (col + 0.5)) > BOULDER_HIT_HALF || Math.abs(player.y - boulder.y) > 0.95) continue;

@@ -120,6 +120,7 @@ export function drawArena(scene: Phaser.Scene, arena: Arena, themeId = 'classic'
     const box = sphinxBustBox(arena.cols);
     const image = scene.add.image(box.cx, box.bottom, themeKey(theme, 'sphinx')).setOrigin(0.5, 1).setDepth(6.6);
     image.setScale(box.width / image.width);
+    scene.data.set('sphinxImage', image); // a fúria da esfinge a deixa vermelha (SphinxView)
   }
   if (theme.frameFx) drawFrameFx(scene, arena);
 

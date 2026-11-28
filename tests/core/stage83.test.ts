@@ -338,11 +338,20 @@ describe('IA: chutar, arremessar e atravessar blocos', () => {
       return state;
     };
     const kicker = make(true);
-    expect(createAi(2, 'expert', 1).decide(kicker).move).toBe('left');
+    // O Hardcore pensa a cada 2 passos: a decisão vem num dos dois primeiros.
+    const firstMoves = (state: GameState): Array<string | null> => {
+      const ai = createAi(2, 'expert', 1);
+      const first = ai.decide(state).move;
+      state.tick += 1;
+      const second = ai.decide(state).move;
+      state.tick -= 1;
+      return [first, second];
+    };
+    expect(firstMoves(kicker)).toContain('left');
     run2(kicker, createAi(2, 'expert', 1), 20);
     expect(kicker.bombs.some((b) => b.slide || b.col < 4)).toBe(true);
 
-    expect(createAi(2, 'expert', 1).decide(make(false)).move).not.toBe('left');
+    expect(firstMoves(make(false))).not.toContain('left');
   });
 
   it('a bomba chutada vai de verdade até o inimigo e a IA sobrevive', () => {

@@ -11,7 +11,7 @@ export interface PlayerControls {
   left: string[];
   right: string[];
   bomb: string[];
-  /** Habilidade especial: detonar bomba-relógio / arremessar a bomba em que pisa. */
+  /** Ação: detonar bomba-relógio / arremessar a bomba em que pisa. */
   special: string[];
   /** Superpoder do personagem (carrega sozinho; veja core/powers.ts). */
   power: string[];
@@ -24,9 +24,9 @@ export type HumanId = 1 | 2 | 3 | 4 | 5;
 export type KeyboardPlayerId = 1 | 2;
 
 /**
- * Jogador 1: A S D W, Espaço (bomba), E (especial).
+ * Jogador 1: A S D W, Espaço (bomba), E (ação).
  * Jogador 2: 2 4 8 6 (do teclado numérico; os mesmos números da fileira de cima também funcionam), Enter (bomba),
- * 9 (especial). Poder: F (jogador 1) e 0 (jogador 2). As setas também movem o jogador 2, para quem joga sem teclado numérico.
+ * 9 (ação). Super: F (jogador 1) e 0 (jogador 2). As setas também movem o jogador 2, para quem joga sem teclado numérico.
  */
 export const PLAYER_CONTROLS: Record<KeyboardPlayerId, PlayerControls> = {
   1: { up: ['W'], down: ['S'], left: ['A'], right: ['D'], bomb: ['SPACE'], special: ['E'], power: ['F'] },

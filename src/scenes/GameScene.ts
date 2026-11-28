@@ -47,6 +47,7 @@ import { TOP_HEIGHT, placeArena, sideWidthFor } from '../render/layout';
 import { HazardsView } from '../render/HazardsView';
 import { MummyView } from '../render/MummyView';
 import { ScorpionView } from '../render/ScorpionView';
+import { SphinxView } from '../render/SphinxView';
 import { BraziersView } from '../render/BraziersView';
 import { ElephantView } from '../render/ElephantView';
 import { HaloView } from '../render/HaloView';
@@ -114,6 +115,7 @@ export class GameScene extends Phaser.Scene {
   private hazardsView!: HazardsView;
   private mummyView: MummyView | null = null;
   private scorpionView: ScorpionView | null = null;
+  private sphinxView: SphinxView | null = null;
   private braziersView: BraziersView | null = null;
   private iceBlockView: IceBlockView | null = null;
   private decoysView: DecoysView | null = null;
@@ -264,6 +266,7 @@ export class GameScene extends Phaser.Scene {
     this.decoysView = new DecoysView(this, this.characters);
     this.mummyView = this.gameState.hazards?.mummy ? new MummyView(this, this.gameState) : null;
     this.scorpionView = this.gameState.hazards?.scorpions ? new ScorpionView(this) : null;
+    this.sphinxView = this.gameState.hazards?.sphinxRage ? new SphinxView(this) : null;
     this.braziersView = theme.braziers ? new BraziersView(this, this.gameState.arena, theme) : null;
     this.elephantView = new ElephantView(this);
     this.haloView = new HaloView(this);
@@ -297,6 +300,9 @@ export class GameScene extends Phaser.Scene {
     };
     this.input.keyboard?.on('keydown', onPauseKey);
     this.touchControls = this.humans.includes(1) && wantsTouchControls() ? new TouchControls(this, this.keyboardInput, !!this.gameState.players[0]?.power) : null;
+    this.touchControls?.setNavHandler((action) => {
+      if (this.pauseObjects.length > 0) this.pauseAction(action);
+    });
     music.setLevel(loadSettings().music);
     music.setDuck(this.countdownTicks > 0 ? COUNTDOWN_MUSIC_DUCK : 1); // música baixinha durante a contagem
     this.session.track ??= pickTrack(stage.id);
@@ -337,7 +343,7 @@ export class GameScene extends Phaser.Scene {
     this.keyboardInput.pollGamepads();
     const roundOver = this.gameState.round.phase === 'over';
     const paused = this.pauseObjects.length > 0;
-    this.touchControls?.setState(paused, roundOver);
+    this.touchControls?.setState(paused, roundOver, time);
 
     // Rede de segurança do fim da partida: se por qualquer motivo o aviso do resultado não saiu, mostra agora;
     // e depois de um instante vai ao pódio, sem depender de evento, de temporizador da cena nem do estado da pausa.
@@ -680,6 +686,11 @@ export class GameScene extends Phaser.Scene {
         sfx.play(`power-${event.kind}`);
         this.showPowerLabel(event.playerId, POWER_LABELS[event.kind]);
       }
+      if (event.type === 'sphinxHit') {
+        heard.add('explode');
+        this.cameras.main.shake(1500, 0.007); // a esfinge leva a explosão na cara: a tela toda treme
+      }
+      if (event.type === 'sphinxFired') heard.add('place');
       if (event.type === 'scorpionWarn') heard.add('tick'); // a terra treme
       if (event.type === 'scorpionSpawned') heard.add('place');
       if (event.type === 'mummyWarn') heard.add('tick'); // o sarcófago treme
@@ -777,6 +788,7 @@ export class GameScene extends Phaser.Scene {
     this.hazardsView.update(this.gameState);
     this.mummyView?.update(this.gameState);
     this.scorpionView?.update(this.gameState);
+    this.sphinxView?.update(this.gameState);
     this.braziersView?.update();
     this.iceBlockView?.update(this.gameState);
     this.decoysView?.update(this.gameState);

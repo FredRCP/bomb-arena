@@ -70,12 +70,22 @@ export function generateHiddenItems(arena: Arena, seed: number, symmetric: boole
 }
 
 /** Um bloco foi destruído em (col, row): se escondia um item, ele passa a existir no chão. */
-export function revealItem(state: GameState, col: number, row: number): void {
+export function revealItem(state: GameState, col: number, row: number, spareTicks = 0): void {
   const at = state.hiddenItems.findIndex((item) => item.col === col && item.row === row);
   if (at === -1) return;
   const [item] = state.hiddenItems.splice(at, 1);
+  // Evento do cenário que quebra o bloco (pedra, lava, bala...) não destrói o item que sai dele: `spareTicks` o poupa dos próximos varridos.
+  if (spareTicks > 0) item!.sparedUntil = state.tick + spareTicks;
   state.items.push(item!);
   state.events.push({ type: 'itemSpawned', col, row, kind: item!.kind });
+}
+
+/** Passos em que o item recém-saído de um bloco quebrado por um evento do cenário fica a salvo dos varridos do mesmo evento. */
+export const EVENT_ITEM_GRACE_TICKS = 6 * 60;
+
+/** Evento do cenário passa por cima: destrói os itens do chão que satisfazem `hit`, menos os poupados (recém-saídos de um bloco). */
+export function sweepItems(state: GameState, hit: (item: ItemState) => boolean): void {
+  state.items = state.items.filter((item) => !hit(item) || (item.sparedUntil ?? 0) > state.tick);
 }
 
 /** Aplica o efeito de um item ao jogador. Devolve false se já estava no limite (item gasto sem efeito). */

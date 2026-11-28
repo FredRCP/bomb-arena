@@ -1,11 +1,13 @@
 import Phaser from 'phaser';
 import type { Direction } from '../core';
 import type { KeyboardInput } from './keyboardInput';
+import type { NavAction } from './padNavLogic';
+import { REPEAT_DELAY_MS, REPEAT_RATE_MS } from './padNavLogic';
 import { inCircle, stickDirection } from './touchLogic';
 import { TOUCH_DEPTH, drawTouchButton, ensureTouchPointers, makeTouchButton, setTouchButtonVisible } from './touchUi';
 import type { TouchButton } from './touchUi';
 
-// Controle por toque do Jogador 1 na partida (celular/tablet): alavanca à esquerda, BOMBA e ESPECIAL à direita,
+// Controle por toque do Jogador 1 na partida (celular/tablet): alavanca à esquerda, BOMBA, AÇÃO e SUPER à direita,
 // e um botão de pausa. Cai nas mesmas "intenções" do teclado e do controle de videogame.
 
 const STICK = { x: 165, y: 690, r: 120 };
@@ -25,9 +27,14 @@ export class TouchControls {
   private readonly knob: Phaser.GameObjects.Graphics;
   private readonly roles = new Map<number, Role>();
   private direction: Direction | null = null;
+  /** Com a partida pausada, a alavanca e os botões navegam no menu da pausa (em vez de mover o jogador). */
+  private paused = false;
+  private onNav: ((action: NavAction) => void) | null = null;
+  private navHeld: Direction | null = null;
+  private navNext = 0;
 
   constructor(
-    scene: Phaser.Scene,
+    private readonly scene: Phaser.Scene,
     private readonly input: KeyboardInput,
     hasPower = false,
   ) {
@@ -38,8 +45,8 @@ export class TouchControls {
     this.drawStick(0, 0, false);
 
     this.bomb = makeTouchButton(scene, 1445, 700, 95, 'BOMBA', 30);
-    this.special = makeTouchButton(scene, 1350, 535, 58, 'ESP.', 24);
-    this.power = makeTouchButton(scene, 1215, 690, 62, 'PODER', 20);
+    this.special = makeTouchButton(scene, 1350, 535, 58, 'AÇÃO', 22);
+    this.power = makeTouchButton(scene, 1215, 690, 62, 'SUPER', 20);
     setTouchButtonVisible(this.power, hasPower);
     this.pause = makeTouchButton(scene, 1550, 40, 34, 'II', 28);
     this.menu = makeTouchButton(scene, 1445, 40, 34, 'MENU', 18);
@@ -52,7 +59,22 @@ export class TouchControls {
   }
 
   /** A cena avisa o estado a cada quadro: com a partida pausada ou a rodada acabada, aparecem "▶" e "MENU". */
-  setState(paused: boolean, roundOver: boolean): void {
+  /** Quem recebe as ações de menu (cima, baixo, esquerda, direita, confirmar, voltar) enquanto a partida está pausada. */
+  setNavHandler(handler: (action: NavAction) => void): void {
+    this.onNav = handler;
+  }
+
+  setState(paused: boolean, roundOver: boolean, now = 0): void {
+    if (paused !== this.paused) {
+      this.paused = paused;
+      this.navHeld = null;
+      if (paused) this.input.setTouchMove(1, null);
+    }
+    // Segurar a alavanca para um lado repete devagar (ajusta o volume, passa várias linhas).
+    if (paused && this.navHeld && now >= this.navNext) {
+      this.onNav?.(this.navHeld);
+      this.navNext = now + REPEAT_RATE_MS;
+    }
     const stopped = paused || roundOver;
     this.pause.text.setText(stopped ? '▶' : 'II');
     setTouchButtonVisible(this.menu, stopped);
@@ -72,6 +94,12 @@ export class TouchControls {
     const role = this.roleAt(pointer.x, pointer.y);
     if (!role) return;
     this.roles.set(pointer.id, role);
+    if (this.paused && (role === 'bomb' || role === 'special' || role === 'power')) {
+      // Na pausa: BOMBA confirma; AÇÃO e SUPER voltam (continuam o jogo).
+      this.onNav?.(role === 'bomb' ? 'confirm' : 'back');
+      drawTouchButton(role === 'bomb' ? this.bomb : role === 'special' ? this.special : this.power, true);
+      return;
+    }
     if (role === 'bomb') {
       this.input.touchBomb(1);
       drawTouchButton(this.bomb, true);
@@ -102,6 +130,7 @@ export class TouchControls {
     else if (role === 'power') drawTouchButton(this.power, false);
     else if (role === 'stick') {
       this.direction = null;
+      this.navHeld = null;
       this.input.setTouchMove(1, null);
       this.drawStick(0, 0, false);
     }
@@ -111,7 +140,13 @@ export class TouchControls {
     const dx = pointer.x - STICK.x;
     const dy = pointer.y - STICK.y;
     this.direction = stickDirection(dx, dy, STICK.r);
-    this.input.setTouchMove(1, this.direction);
+    if (this.paused) {
+      if (this.direction !== this.navHeld) {
+        this.navHeld = this.direction;
+        this.navNext = (this.scene.time.now ?? 0) + REPEAT_DELAY_MS;
+        if (this.direction) this.onNav?.(this.direction);
+      }
+    } else this.input.setTouchMove(1, this.direction);
     const length = Math.hypot(dx, dy) || 1;
     const k = Math.min(1, STICK.r / length);
     this.drawStick(dx * k, dy * k, true);

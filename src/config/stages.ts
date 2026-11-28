@@ -35,12 +35,12 @@ const STAGES_BASE: readonly StageDef[] = [
     id: 'egypt',
     name: 'Fase do Egito',
     available: true,
-    tagline: 'Pirâmide com túneis secretos, areia redemoinho, flechas que deixam você lento e uma múmia que sai do sarcófago e enfaixa quem encostar. Cuidado com o aviso!',
+    tagline: 'Pirâmide com túneis secretos, areia redemoinho, flechas que deixam você lento, uma múmia que sai do sarcófago e enfaixa quem encostar e uma esfinge que, se levar uma explosão na cara, treme tudo e dispara flechas mortais! Cuidado com o aviso!',
     cols: 17,
     rows: 13,
     maxPlayers: 6,
     mobileOk: true,
-    hazards: { quicksand: true, dartRow: 9, pyramid: true, mummy: true },
+    hazards: { quicksand: true, dartRow: 9, pyramid: true, mummy: true, sphinxRage: true },
     music: ['audio/egypt.ogg', 'audio/suez.ogg'],
   },
   {
@@ -164,6 +164,8 @@ const BIG: Record<string, [string, number]> = {
   egypt: ['Fase do Egito Grande', 7],
   temple: ['Templo Perdido Grande', 6],
   volcano: ['Vulcão Grande', 7],
+  sea: ['Fundo do Mar Grande', 7],
+  playground: ['Parquinho Grande', 7],
 };
 
 /** A lista final: cada fase com versão grande aparece logo depois da versão normal. */

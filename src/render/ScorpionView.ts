@@ -5,9 +5,12 @@ import { TILE_SIZE } from './ArenaRenderer';
 import { themeById, themeKey } from './theme';
 
 const SPRITE_HEIGHT = 88; // altura do desenho em pixels (cauda incluída)
-const FRAME_TICKS = 10;
+const FRAME_TICKS = 6;
+const WALK = ['walk1', 'walk2', 'walk3', 'walk4', 'walk5'];
+const IDLE = ['idle1', 'idle2'];
+const ATK = ['atk'];
 
-// Escorpiões do Templo: usa as imagens scorpion1/2 (andando) e scorpion3 (ataque, quando há alguém perto); sem elas, desenha em código (vista de cima): corpo, pinças, cauda com ferrão e oito patas que mexem.
+// Escorpiões do Templo: usa as imagens scorpion_* (andando, repouso e ataque); sem elas, desenha em código (vista de cima): corpo, pinças, cauda com ferrão e oito patas que mexem.
 // Só desenho; as regras estão em core/scorpion.ts.
 
 export class ScorpionView {
@@ -21,7 +24,7 @@ export class ScorpionView {
   constructor(private readonly scene: Phaser.Scene) {
     this.g = scene.add.graphics().setDepth(9.1);
     const theme = themeById('temple');
-    this.keys = ['scorpion1', 'scorpion2', 'scorpion3'].map((n) => themeKey(theme, n));
+    this.keys = WALK.concat(IDLE, ATK).map((n) => themeKey(theme, `scorpion_${n}`));
     this.ready = this.keys.every((k) => scene.textures.exists(k));
   }
 
@@ -45,8 +48,12 @@ export class ScorpionView {
     const live = new Set<number>();
     for (const body of sc.list) {
       live.add(body.id);
-      if (body.dx !== 0 || body.dy !== 0) this.angles.set(body.id, Math.atan2(body.dy, body.dx));
-      const angle = this.angles.get(body.id) ?? Math.PI / 2;
+      // Gira suave até a direção do passo (pelo lado mais curto), em vez de virar 90° de uma vez.
+      const target = body.dx !== 0 || body.dy !== 0 ? Math.atan2(body.dy, body.dx) : (this.angles.get(body.id) ?? Math.PI / 2);
+      const current = this.angles.get(body.id) ?? target;
+      const delta = Math.atan2(Math.sin(target - current), Math.cos(target - current));
+      const angle = current + delta * 0.16;
+      this.angles.set(body.id, angle);
       if (this.ready) {
         let image = this.images.get(body.id);
         if (!image) {
@@ -55,9 +62,17 @@ export class ScorpionView {
         }
         const moving = body.dx !== 0 || body.dy !== 0;
         const near = state.players.some((p) => p.alive && Math.hypot(p.x - body.x, p.y - body.y) < 0.9);
-        const frame = near ? 2 : moving ? Math.floor(t / FRAME_TICKS) % 2 : 0;
-        g.fillStyle(0x000000, 0.25).fillEllipse(body.x * TILE_SIZE + 2, body.y * TILE_SIZE + 8, 46, 24);
-        image.setTexture(this.keys[frame]!).setScale(SPRITE_HEIGHT / 160).setPosition(body.x * TILE_SIZE, body.y * TILE_SIZE).setRotation(angle - Math.PI / 2 + (moving ? Math.sin(t * 0.35) * 0.06 : 0));
+        const phase = t + body.id * 7;
+        // Andando, cicla os 5 quadros de caminhada; parado, alterna os 2 de repouso devagar (cauda e pinças mexem); perto de alguém, ataca.
+        const frame = near ? WALK.length + IDLE.length : moving ? Math.floor(phase / FRAME_TICKS) % WALK.length : WALK.length + (Math.floor(phase / 38) % IDLE.length);
+        // Balanço de corpo para os lados e "arrancadinhas": o bicho anda em pulsos, não em velocidade fixa.
+        const pulse = moving ? 0.55 + 0.45 * Math.abs(Math.sin(phase * 0.11)) : 0;
+        const sway = moving ? Math.sin(phase * 0.34) * 2.2 : 0;
+        const side = angle + Math.PI / 2;
+        const px = body.x * TILE_SIZE + Math.cos(side) * sway;
+        const py = body.y * TILE_SIZE + Math.sin(side) * sway;
+        g.fillStyle(0x000000, 0.25).fillEllipse(px + 2, py + 8, 46, 24);
+        image.setTexture(this.keys[frame]!).setScale(SPRITE_HEIGHT / 160).setPosition(px, py).setRotation(angle - Math.PI / 2 + (moving ? Math.sin(phase * 0.34) * 0.07 * pulse : Math.sin(phase * 0.05) * 0.04));
         continue;
       }
       this.drawOne(g, body.x * TILE_SIZE, body.y * TILE_SIZE, angle, (body.id * 13 + t) * 0.35, body.dx !== 0 || body.dy !== 0 ? 1 : 0.3);

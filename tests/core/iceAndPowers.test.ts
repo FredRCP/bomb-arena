@@ -763,3 +763,98 @@ describe('Templo: escorpiões', () => {
     expect(sc.list).toHaveLength(0);
   });
 });
+
+describe('Eventos que quebram blocos poupam o item que sai deles', () => {
+  const temple = () => {
+    const def = stageById('temple');
+    const state = createGameState({ cols: def.cols, rows: def.rows, hazards: def.hazards!, players: 2, seed: 3, sideline: false });
+    state.round.phase = 'playing';
+    state.hazards!.regrowTimer = 999999;
+    state.hazards!.scorpions!.timer = 999999;
+    return state;
+  };
+
+  it('a pedra do Templo quebra o bloco, o item aparece e continua lá depois que ela passa', () => {
+    const state = temple();
+    const hz = state.hazards!;
+    const col = 3;
+    const row = 2;
+    state.arena.cells[row * state.arena.cols + col] = 'block';
+    state.hiddenItems = [{ col, row, kind: 'bomb' }];
+    state.items = [{ col, row: 4, kind: 'range' }]; // item que já estava no chão: a pedra esmaga
+    hz.boulder!.phase = 'roll';
+    hz.boulder!.cols = [col];
+    hz.boulder!.y = 1.0;
+    state.players.forEach((p, i) => { p.x = 8.5; p.y = 1.5 + i; });
+    for (let k = 0; k < 400 && (hz.boulder!.phase as string) !== 'idle'; k++) step(state);
+    expect(state.arena.cells[row * state.arena.cols + col]).toBe('empty');
+    expect(state.items.some((i) => i.col === col && i.row === row && i.kind === 'bomb')).toBe(true);
+    expect(state.items.some((i) => i.row === 4 && i.col === col)).toBe(false);
+  });
+
+  it('a pedra mata o escorpião que ela atropela', () => {
+    const state = temple();
+    const hz = state.hazards!;
+    hz.scorpions!.list.push({ id: 1, col: 3, row: 3, tcol: 3, trow: 3, progress: 0, x: 3.5, y: 3.5, dx: 0, dy: 0 });
+    hz.boulder!.phase = 'roll';
+    hz.boulder!.cols = [3];
+    hz.boulder!.y = 2.0;
+    state.players.forEach((p, i) => { p.x = 8.5; p.y = 1.5 + i; });
+    for (let k = 0; k < 60 && hz.scorpions!.list.length > 0; k++) step(state);
+    expect(hz.scorpions!.list).toHaveLength(0);
+  });
+});
+
+describe('Egito: fúria da esfinge', () => {
+  const egypt = () => {
+    const def = stageById('egypt');
+    const state = createGameState({ cols: def.cols, rows: def.rows, hazards: def.hazards!, players: 2, seed: 4, sideline: false });
+    state.round.phase = 'playing';
+    return state;
+  };
+  const mid = (state: ReturnType<typeof egypt>) => Math.floor(state.arena.cols / 2);
+
+  it('explosão na casa abaixo da esfinge avisa 3 fileiras e depois as flechas matam quem está nelas', () => {
+    const state = egypt();
+    const sp = state.hazards!.sphinxRage!;
+    state.flames.push({ col: mid(state), row: 1, ticksLeft: 30, owners: [] } as never);
+    step(state);
+    expect(sp.phase).toBe('warn');
+    expect(sp.rows).toHaveLength(3);
+    expect(new Set(sp.rows).size).toBe(3);
+    expect(sp.redTicks).toBeGreaterThan(0);
+    expect(state.events.some((e) => e.type === 'sphinxHit')).toBe(true);
+    // Jogador 0 numa fileira sorteada, jogador 1 fora delas.
+    const victim = state.players[0]!;
+    const safe = state.players[1]!;
+    victim.x = 2.5;
+    victim.y = sp.rows[0]! + 0.5;
+    const free = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].find((r) => !sp.rows.includes(r))!;
+    safe.x = 2.5;
+    safe.y = free + 0.5;
+    for (let k = 0; k < 400 && victim.alive; k++) {
+      step(state);
+      victim.x = 2.5 + (sp.dirs[0] === 1 ? 0 : 12);
+    }
+    expect(victim.alive).toBe(false);
+    expect(safe.alive).toBe(true);
+  });
+
+  it('não dispara de novo durante a espera e o escudo protege', () => {
+    const state = egypt();
+    const sp = state.hazards!.sphinxRage!;
+    sp.cooldown = 500;
+    state.flames.push({ col: mid(state), row: 1, ticksLeft: 30, owners: [] } as never);
+    step(state);
+    expect(sp.phase).toBe('idle');
+    sp.cooldown = 0;
+    step(state);
+    expect(sp.phase).toBe('warn');
+    const p = state.players[0]!;
+    p.shieldTicks = 9999;
+    p.x = 2.5;
+    p.y = sp.rows[0]! + 0.5;
+    for (let k = 0; k < 300; k++) step(state);
+    expect(p.alive).toBe(true);
+  });
+});

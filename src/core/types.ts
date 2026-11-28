@@ -242,6 +242,8 @@ export interface ItemState {
   col: number;
   row: number;
   kind: ItemKind;
+  /** Passo até o qual o item é poupado pelos eventos do cenário (pedra, lava, bola de neve...): ele acabou de sair de um bloco que o evento quebrou. */
+  sparedUntil?: number;
 }
 
 export interface BombState {
@@ -355,6 +357,8 @@ export type GameEvent =
   | { type: 'penguinWarn'; row: number; fromLeft: boolean }
   | { type: 'squashed'; playerId: PlayerId }
   /** Múmia: o sarcófago avisa, a múmia saiu, enfaixou alguém ou foi desfeita por uma explosão. */
+  | { type: 'sphinxHit' }
+  | { type: 'sphinxFired'; rows: number[] }
   | { type: 'scorpionWarn'; col: number; row: number }
   | { type: 'scorpionSpawned'; col: number; row: number }
   | { type: 'scorpionKilled'; col: number; row: number }
@@ -418,6 +422,20 @@ export interface DartTrap {
   x: number;
 }
 
+/** Fúria da esfinge do Egito: parada (idle), avisando as 3 fileiras (warn) ou com as flechas voando (fly). */
+export interface SphinxState {
+  phase: 'idle' | 'warn' | 'fly';
+  timer: number;
+  /** Passos até a esfinge poder se irritar de novo. */
+  cooldown: number;
+  /** Passos em que ela ainda está vermelha. */
+  redTicks: number;
+  rows: number[];
+  dirs: Array<1 | -1>;
+  /** Quanto as flechas já andaram, em células. */
+  x: number;
+}
+
 /** Pedra gigante do Templo Perdido: parada (idle), avisando (warn, a coluna pisca) ou descendo (roll). */
 export interface BoulderState {
   phase: 'idle' | 'warn' | 'roll';
@@ -448,6 +466,8 @@ export interface HazardsState {
   mummy?: MummyState;
   /** Templo Perdido: os escorpiões. */
   scorpions?: ScorpionState;
+  /** Egito: a fúria da esfinge. */
+  sphinxRage?: SphinxState;
   /** Células (índices) que começaram com bloco: é nelas que a neve faz blocos novos crescerem. */
   blockSpots?: number[];
   /** Passos até crescer o próximo bloco de neve. */

@@ -185,3 +185,12 @@ export const SCORPION_TOUCH_HALF = 0.55;
 /** Atordoado por 1,5 s; o mesmo jogador só é picado de novo depois de 4 s. */
 export const SCORPION_STUN_TICKS = 90;
 export const SCORPION_COOLDOWN_TICKS = 4 * 60;
+
+// Fúria da esfinge (Egito): uma explosão na cara dela (a casa logo abaixo do busto) faz a tela tremer, a esfinge ficar vermelha
+// e disparar, ao mesmo tempo, flechas mortais por 3 fileiras da arena.
+export const SPHINX_WARN_TICKS = 80;
+export const SPHINX_ARROW_SPEED = 0.34;
+export const SPHINX_ARROW_ROWS = 3;
+export const SPHINX_COOLDOWN_TICKS = 25 * 60;
+/** Quanto tempo a esfinge fica vermelha depois de acertada (passos). */
+export const SPHINX_RED_TICKS = 3 * 60;
