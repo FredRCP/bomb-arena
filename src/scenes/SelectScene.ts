@@ -11,6 +11,7 @@ import { SCREEN_HEIGHT, SCREEN_WIDTH } from '../render/layout';
 import { addMenuBackground } from '../render/menuBackground';
 import { needsTeamsScreen } from '../menu/teamsModel';
 import { bindPadHint } from '../input/padHints';
+import { POWER_INFO, SUPER_HOW } from '../characters/powerInfo';
 
 const FONT = 'system-ui, "Segoe UI", Roboto, sans-serif';
 /** Ajuste do tamanho da arte na escolha (1 = padrão): Lucas -15%, Ana e Filippe -10%. */
@@ -22,11 +23,11 @@ const TOP = 190;
 
 /** Cor e teclas de cada pessoa. Jogando sozinho, o jogador 1 aceita as duas formas de teclado. */
 const PLAYERS = [
-  { label: 'Jogador 1', color: 0xff5c8a, hex: '#ff5c8a', left: ['A'], right: ['D'], up: ['W'], down: ['S'], confirm: ['SPACE'], cancel: ['ESC'] },
-  { label: 'Jogador 2', color: 0x2dc7ff, hex: '#2dc7ff', left: ['LEFT', 'NUMPAD_FOUR'], right: ['RIGHT', 'NUMPAD_SIX'], up: ['UP', 'NUMPAD_EIGHT'], down: ['DOWN', 'NUMPAD_TWO'], confirm: ['ENTER'], cancel: ['BACKSPACE'] },
-  { label: 'Jogador 3', color: 0x7ed957, hex: '#7ed957', left: [], right: [], up: [], down: [], confirm: [], cancel: [] },
-  { label: 'Jogador 4', color: 0xb388ff, hex: '#b388ff', left: [], right: [], up: [], down: [], confirm: [], cancel: [] },
-  { label: 'Jogador 5', color: 0xffd43b, hex: '#ffd43b', left: [], right: [], up: [], down: [], confirm: [], cancel: [] },
+  { label: 'Jogador 1', color: 0xff5c8a, hex: '#ff5c8a', left: ['A'], right: ['D'], up: ['W'], down: ['S'], confirm: ['SPACE'], cancel: ['ESC'], info: ['E'] },
+  { label: 'Jogador 2', color: 0x2dc7ff, hex: '#2dc7ff', left: ['LEFT', 'NUMPAD_FOUR'], right: ['RIGHT', 'NUMPAD_SIX'], up: ['UP', 'NUMPAD_EIGHT'], down: ['DOWN', 'NUMPAD_TWO'], confirm: ['ENTER'], cancel: ['BACKSPACE'], info: ['NUMPAD_ZERO', 'SLASH'] },
+  { label: 'Jogador 3', color: 0x7ed957, hex: '#7ed957', left: [], right: [], up: [], down: [], confirm: [], cancel: [], info: [] },
+  { label: 'Jogador 4', color: 0xb388ff, hex: '#b388ff', left: [], right: [], up: [], down: [], confirm: [], cancel: [], info: [] },
+  { label: 'Jogador 5', color: 0xffd43b, hex: '#ffd43b', left: [], right: [], up: [], down: [], confirm: [], cancel: [], info: [] },
 ] as const;
 
 /** Jogadores de 3 em diante usam só o controle de videogame. */
@@ -40,6 +41,8 @@ export class SelectScene extends Phaser.Scene {
   private session!: GameSession;
   private picker!: PickerState;
   private overlay: Phaser.GameObjects.GameObject[] = [];
+  /** Janela de detalhes aberta (vazia = fechada). */
+  private modal: Phaser.GameObjects.GameObject[] = [];
   private humans = 1;
   private padNav!: PadNav;
 
@@ -56,6 +59,7 @@ export class SelectScene extends Phaser.Scene {
     this.humans = this.session.config.players;
     this.picker = createPicker(this.humans);
     this.overlay = [];
+    this.modal = [];
     addMenuBackground(this);
     this.add
       .text(SCREEN_WIDTH / 2, 70, 'ESCOLHA SEU PERSONAGEM', { fontFamily: FONT, fontSize: '56px', fontStyle: 'bold', color: '#ffe66d', stroke: '#1b1f3b', strokeThickness: 8 })
@@ -76,6 +80,10 @@ export class SelectScene extends Phaser.Scene {
     bindPadHint(this, this.add
       .text(SCREEN_WIDTH / 2, SCREEN_HEIGHT - 60, '', { fontFamily: FONT, fontSize: '24px', color: '#ffffff' })
       .setOrigin(0.5), (this.humans === 1 ? 'Setas ou W A S D mover     Espaço ou Enter confirmar     Esc voltar' : this.humans === 2 ? 'Jogador 1: W A S D + Espaço     Jogador 2: setas ou 2 4 8 6 + Enter     Esc/Backspace ou B: desfazer ou voltar' : 'Jogadores 1 e 2: teclado ou controles 1 e 2     Jogadores 3 em diante: controle de mesmo número     A confirma, B volta'), 'Direcional ou alavanca mover     A confirmar     B voltar');
+
+    bindPadHint(this, this.add
+      .text(SCREEN_WIDTH / 2, SCREEN_HEIGHT - 100, '', { fontFamily: FONT, fontSize: '22px', color: '#ffe66d', stroke: '#1b1f3b', strokeThickness: 4 })
+      .setOrigin(0.5), this.humans === 2 ? 'Detalhes do personagem: E (jogador 1) ou 0 / barra (jogador 2); ou aperte de novo a confirmação' : 'Detalhes do personagem: E, ou aperte de novo a confirmação', 'Detalhes do personagem: Y, ou aperte A de novo');
 
     this.bindKeys();
     this.padNav = new PadNav(this);
@@ -106,6 +114,7 @@ export class SelectScene extends Phaser.Scene {
       bind(solo ? [...keys.down, 'DOWN'] : keys.down, () => this.move(who, 0, 1));
       bind(solo ? [...keys.confirm, 'ENTER'] : keys.confirm, () => this.confirm(who));
       bind(keys.cancel, () => this.cancel(who));
+      bind(solo ? [...keys.info, 'I'] : keys.info, () => this.info(who));
     }
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => keyboard.removeAllKeys(true));
   }
@@ -121,10 +130,12 @@ export class SelectScene extends Phaser.Scene {
       else if (action === 'down') this.move(who, 0, 1);
       else if (action === 'confirm') this.confirm(who);
       else if (action === 'back') this.cancel(who);
+      else if (action === 'info') this.info(who);
     }
   }
 
   private move(who: number, dx: -1 | 0 | 1, dy: -1 | 0 | 1): void {
+    if (this.modal.length) return;
     const before = this.picker.cursor[who];
     moveCursor(this.picker, who, dx, dy);
     if (before !== this.picker.cursor[who]) sfx.play('tick');
@@ -132,6 +143,15 @@ export class SelectScene extends Phaser.Scene {
   }
 
   private confirm(who: number): void {
+    if (this.modal.length) {
+      this.closeModal();
+      return;
+    }
+    // Já confirmado e apertou a ação de novo: abre os detalhes do personagem.
+    if (this.picker.confirmed[who]) {
+      this.info(who);
+      return;
+    }
     if (!confirmPick(this.picker, who)) {
       sfx.play('hit'); // outra pessoa já escolheu este
       return;
@@ -150,11 +170,59 @@ export class SelectScene extends Phaser.Scene {
 
   /** Esc: desfaz a confirmação de quem já confirmou; sem nada a desfazer, volta às regras. */
   private cancel(who: number): void {
+    if (this.modal.length) {
+      this.closeModal();
+      return;
+    }
     if (cancelPick(this.picker, who)) {
       this.render();
       return;
     }
     if (this.picker.confirmed.every((done) => !done)) this.scene.start('Setup', { screen: 'rules' });
+  }
+
+  /** Abre (ou fecha) a janela com os detalhes do personagem sob o cursor de quem apertou. */
+  private info(who: number): void {
+    if (this.modal.length) {
+      this.closeModal();
+      return;
+    }
+    const character = CHARACTERS[this.picker.cursor[who]!];
+    if (!character) return;
+    sfx.play('tick');
+    const hex = `#${character.color.toString(16).padStart(6, '0')}`;
+    const power = POWER_INFO[character.id];
+    const cx = SCREEN_WIDTH / 2;
+    const cy = SCREEN_HEIGHT / 2;
+    const push = <T extends Phaser.GameObjects.GameObject>(object: T): T => {
+      this.modal.push(object);
+      return object;
+    };
+    const dim = push(this.add.rectangle(cx, cy, SCREEN_WIDTH, SCREEN_HEIGHT, 0x05060f, 0.78).setDepth(20).setInteractive());
+    dim.on('pointerdown', () => this.closeModal());
+    push(this.add.rectangle(cx, cy, 1160, 560, 0x1b1f3b, 0.97).setStrokeStyle(6, character.color).setDepth(21));
+    const art = addCardArt(this, character, cx - 380, cy + 10, 120, 440 * (CARD_ART_SCALE[character.id] ?? 1)).setDepth(22);
+    push(art);
+    const text = (x: number, y: number, value: string, size: number, color: string, wrap = 0): Phaser.GameObjects.Text =>
+      push(this.add
+        .text(x, y, value, { fontFamily: FONT, fontSize: `${size}px`, color, stroke: '#0b0c1a', strokeThickness: size >= 30 ? 6 : 0, wordWrap: wrap ? { width: wrap } : undefined, lineSpacing: 6 })
+        .setDepth(22));
+    text(cx - 150, cy - 240, character.name, 64, hex).setStyle({ fontStyle: 'bold' });
+    if (power) {
+      text(cx - 150, cy - 150, 'SUPERPODER', 20, '#9aa3d8');
+      text(cx - 150, cy - 124, power.name, 44, '#ffe66d').setStyle({ fontStyle: 'bold' });
+      text(cx - 150, cy - 56, power.what, 28, '#ffffff', 600);
+      text(cx - 150, cy + 50, 'HISTÓRIA', 20, '#9aa3d8');
+      text(cx - 150, cy + 76, power.story, 26, '#e3e7ff', 600);
+      text(cx - 150, cy + 190, SUPER_HOW, 20, '#9aa3d8', 600);
+    }
+    text(cx, cy + 300, 'Qualquer botão fecha', 22, '#ffe66d').setOrigin(0.5, 0);
+  }
+
+  private closeModal(): void {
+    for (const object of this.modal) object.destroy();
+    this.modal = [];
+    sfx.play('tick');
   }
 
   /** Cursores (molduras coloridas) e marcas de "pronto". */

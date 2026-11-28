@@ -44,4 +44,14 @@ describe('navegação de menu com o controle', () => {
     const mem = startPadMemory(pad([13]), 0);
     expect(stepPadNav(mem, pad([13]), 16)).toEqual([]);
   });
+
+  it('o Y (detalhes) dispara uma vez e também espera soltar', () => {
+    const held = startPadMemory(pad([3]), 0);
+    expect(stepPadNav(held, pad([3]), 16)).toEqual([]);
+    const mem = startPadMemory(pad(), 0);
+    expect(stepPadNav(mem, pad([3]), 10)).toEqual(['info']);
+    expect(stepPadNav(mem, pad([3]), 20)).toEqual([]);
+    expect(stepPadNav(mem, pad(), 30)).toEqual([]);
+    expect(stepPadNav(mem, pad([3]), 40)).toEqual(['info']);
+  });
 });

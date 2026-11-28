@@ -34,6 +34,7 @@ export class TouchNav {
       make('right', 266, 675, 50, '▶', true),
       make('confirm', 1445, 700, 90, 'OK', false, 44),
       make('back', 1445, 540, 56, 'VOLTAR', false, 18),
+      ...(scene.scene.key === 'Select' ? [make('info', 1445, 390, 56, 'INFO', false, 22)] : []),
     ];
     scene.input.on('pointerdown', this.onDown, this);
     scene.input.on('pointerup', this.onUp, this);

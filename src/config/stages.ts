@@ -166,6 +166,8 @@ const BIG: Record<string, [string, number]> = {
   volcano: ['Vulcão Grande', 7],
   sea: ['Fundo do Mar Grande', 7],
   playground: ['Parquinho Grande', 7],
+  jungle: ['Selva Grande', 7],
+  train: ['Trenzinho Grande', 7],
 };
 
 /** A lista final: cada fase com versão grande aparece logo depois da versão normal. */

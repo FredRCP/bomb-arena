@@ -4,7 +4,7 @@ import type { PadSnapshot } from './gamepad';
 // A parte "de conta" da navegação de menus com o controle (sem Phaser, para ter teste).
 // Cada aperto vale uma vez; segurar a direção repete devagar (como uma tecla).
 
-export type NavAction = 'up' | 'down' | 'left' | 'right' | 'confirm' | 'back';
+export type NavAction = 'up' | 'down' | 'left' | 'right' | 'confirm' | 'back' | 'info';
 
 export const REPEAT_DELAY_MS = 400;
 export const REPEAT_RATE_MS = 140;
@@ -15,6 +15,8 @@ export interface PadMemory {
   lastFire: number;
   confirm: boolean;
   back: boolean;
+  /** Botão Y/△: ver detalhes (só a escolha de personagem usa). */
+  info: boolean;
 }
 
 /**
@@ -29,6 +31,7 @@ export function startPadMemory(snapshot: PadSnapshot, nowMs: number): PadMemory 
     lastFire: nowMs,
     confirm: padBomb(snapshot),
     back: padBack(snapshot) || snapshot.pressed[1] === true,
+    info: snapshot.pressed[3] === true,
   };
 }
 
@@ -53,5 +56,8 @@ export function stepPadNav(mem: PadMemory, snapshot: PadSnapshot, nowMs: number)
   const back = padBack(snapshot) || snapshot.pressed[1] === true;
   if (back && !mem.back) actions.push('back');
   mem.back = back;
+  const info = snapshot.pressed[3] === true;
+  if (info && !mem.info) actions.push('info');
+  mem.info = info;
   return actions;
 }

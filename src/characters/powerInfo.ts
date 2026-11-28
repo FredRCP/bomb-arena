@@ -26,3 +26,6 @@ export const POWER_INFO: Readonly<Record<string, PowerInfo>> = {
   nimbo: { name: 'NEBLINA', what: 'Cobre a arena de neblina por 10 s: ele enxerga em volta de si.', story: 'O Nimbo traz a tempestade no bolso: a névoa cai e os raios riscam o céu.' },
   magnetron: { name: 'ÍMÃ', what: 'Puxa quem está a 5 casas e arranca 1 powerup do mais próximo.', story: 'O robô ímã atrai tudo que se mexe, até os powerups dos outros.' },
 };
+
+/** Texto de uso do SUPER, igual para todos (mostrado nos detalhes do personagem). */
+export const SUPER_HOW = 'O SUPER carrega sozinho (barrinha no alto). Use com F, 0, LB/RB ou o botão SUPER.';
