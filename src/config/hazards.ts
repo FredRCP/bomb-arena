@@ -218,3 +218,7 @@ export const PIRATE_KEG_FUSE_TICKS = 150;
 export const TREASURE_FIRST_TICKS = 50 * 60;
 export const TREASURE_STAY_TICKS = 26 * 60;
 export const TREASURE_RESPAWN_TICKS = 48 * 60;
+/** Dono dos barris de pólvora do pirata (não é nenhum jogador). */
+export const PIRATE_OWNER = -1;
+/** Alcance do barril de pólvora: 2 casas em cruz, com o mesmo fogo das bombas comuns. */
+export const PIRATE_KEG_RANGE = 2;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ICE_CRACK_LEVELS, TIDE_FLOOD_TICKS, TIDE_WARN_TICKS } from '../../src/config/hazards';
+import { ICE_CRACK_LEVELS, PIRATE_OWNER, TIDE_FLOOD_TICKS, TIDE_WARN_TICKS } from '../../src/config/hazards';
 import { ELEPHANT_SPEED, POWER_CHARGE_TICKS } from '../../src/config/powers';
 import { AIRPLANE_BOMBS, AIRPLANE_LAPS, AIRPLANE_LAP_TICKS, CONFUSE_POWER_TICKS, FREEZE_POWER_TICKS, GHOST_POWER_TICKS, SHIELD_POWER_TICKS } from '../../src/config/powers';
 import { stageById } from '../../src/config/stages';
@@ -892,7 +892,7 @@ describe('Ilha dos Piratas: maré, piratas e tesouro', () => {
     expect(state.arena.cells.filter((c) => c === 'block').length).toBeGreaterThan(blocksBefore);
   });
 
-  it('o pirata sai da beira, deixa barril de pólvora que explode em cruz e é derrubado por fogo', () => {
+  it('o pirata sai da beira, deixa barril de pólvora (bomba comum de alcance 2) e, derrubado, solta um item de fogo', () => {
     const state = make();
     const crew = state.hazards!.pirates!.crew;
     crew.timer = 1;
@@ -903,18 +903,28 @@ describe('Ilha dos Piratas: maré, piratas e tesouro', () => {
     const pirate = crew.list[0]!;
     pirate.kegIn = 1;
     runTicks(state, 3);
-    expect(crew.kegs.length).toBe(1);
-    const keg = crew.kegs[0]!;
+    const keg = state.bombs.find((b) => b.keg)!;
+    expect(keg).toBeTruthy();
+    expect(keg.range).toBe(2);
+    // Quem estiver a 2 casas em linha reta (sem bloco no caminho) é atingido pelo mesmo fogo das bombas comuns; só conta a morte.
     const near = state.players[1]!;
     near.x = keg.col + 0.5;
     near.y = keg.row + 0.5;
-    keg.ticks = 2;
+    keg.ticksLeft = 2;
     runTicks(state, 3);
     expect(near.alive).toBe(false);
-    expect(crew.kegs.length).toBe(0);
-    state.flames.push({ col: Math.floor(pirate.x), row: Math.floor(pirate.y), ticksLeft: 20 } as never);
+    expect(state.bombs.some((b) => b.keg)).toBe(false);
+    expect(state.flames.length).toBeGreaterThan(0);
+    const dead = state.events.filter((e) => e.type === 'playerHit' && e.playerId === near.id);
+    expect(dead.length).toBeGreaterThan(0);
+    for (const e of dead) if (e.type === 'playerHit') expect(e.killers).toEqual([]);
+    state.flames.push({ col: Math.floor(pirate.x), row: Math.floor(pirate.y), ticksLeft: 20, owners: [PIRATE_OWNER as never] });
+    runTicks(state, 1);
+    expect(crew.list.length).toBe(1); // o fogo do próprio barril não o derruba
+    state.flames.push({ col: Math.floor(pirate.x), row: Math.floor(pirate.y), ticksLeft: 20, owners: [1] });
     runTicks(state, 1);
     expect(crew.list.length).toBe(0);
+    expect(state.items.some((i) => i.kind === 'range' && i.col === Math.floor(pirate.x) && i.row === Math.floor(pirate.y))).toBe(true);
   });
 
   it('o baú do tesouro aparece e dá prêmio raro a quem pisa', () => {

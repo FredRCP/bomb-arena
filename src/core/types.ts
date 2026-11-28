@@ -183,14 +183,9 @@ export interface TideState {
   side: -1 | 1;
   cycle: number;
 }
-export interface PirateKeg {
-  col: number;
-  row: number;
-  ticks: number;
-}
 export interface PiratesState {
   tide: TideState;
-  crew: { timer: number; warning: { col: number; row: number; ticks: number } | null; list: Array<ScorpionBody & { stay: number; kegIn: number }>; kegs: PirateKeg[]; nextId: number };
+  crew: { timer: number; warning: { col: number; row: number; ticks: number } | null; list: Array<ScorpionBody & { stay: number; kegIn: number }>; nextId: number };
   treasure: { timer: number; cell: { col: number; row: number } | null; ticks: number; opened: number };
 }
 
@@ -289,6 +284,8 @@ export interface BombState {
   slide?: { direction: Direction; ticks: number; /** Passos por célula (chute: KICK_SLIDE_TICKS; correnteza: mais lento). */ interval?: number } | null;
   /** Congelada (poder da Van): o pavio não anda enquanto isto for maior que zero. */
   frozenTicks?: number;
+  /** Barril de pólvora do pirata (Ilha dos Piratas): é uma bomba de verdade, mas desenhada à parte. */
+  keg?: boolean;
   /** Bomba arremessada ainda no ar (só desenho: a bomba já "vale" na célula de destino). */
   flight?: { fromCol: number; fromRow: number; ticks: number } | null;
 }

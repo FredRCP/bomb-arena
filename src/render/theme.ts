@@ -135,13 +135,16 @@ export function preloadThemes(scene: Phaser.Scene): void {
     if (theme.scrolls) add('scroll', 'scroll.png');
     if (theme.wallVariant) add('wall2', 'wall2.png');
     if (theme.pirates) {
-      for (let i = 1; i <= 6; i++) add(`pirate_walk${i}`, `pirate_walk${i}.png`);
-      add('pirate_idle', 'pirate_idle.png');
-      add('pirate_place', 'pirate_place.png');
+      for (const d of ['down', 'up', 'right']) {
+        add(`pirate_idle_${d}`, `pirate_idle_${d}.png`);
+        for (let i = 1; i <= 6; i++) add(`pirate_${d}${i}`, `pirate_${d}${i}.png`);
+      }
       add('cannon', 'cannon.png');
       add('cannon_fire', 'cannon_fire.png');
       add('keg', 'keg.png');
       add('treasure', 'treasure.png');
+      add('tide_water', 'tide_water.jpg');
+      add('tide_foam', 'tide_foam.png');
     }
     if (theme.island) {
       add('island', 'island.png');

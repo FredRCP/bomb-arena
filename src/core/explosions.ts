@@ -1,3 +1,4 @@
+import { PIRATE_OWNER } from '../config/hazards';
 import { FLAME_TICKS } from '../config/bombs';
 import { VEST_BREAK_SHIELD_TICKS } from '../config/items';
 import { cellIndex, getCell } from './arena';
@@ -16,6 +17,8 @@ import type { Arena, BombState, Direction, GameState, PlayerId } from './types';
 //   destruídos só somem no fim. Assim o resultado não depende da ordem das bombas na lista.
 // - Chama acesa dura FLAME_TICKS passos e machuca quem estiver nela (pelo centro do corpo), inclusive
 //   quem ENTRAR nela depois. Uma nova explosão sobre uma chama acesa renova o tempo dela.
+
+const PIRATE_ID = PIRATE_OWNER as unknown as PlayerId;
 
 const DIRECTIONS: Record<Direction, { dc: number; dr: number }> = {
   up: { dc: 0, dr: -1 },
@@ -202,8 +205,11 @@ export function applyFlameDamage(state: GameState): void {
       state.events.push({ type: 'vestBroken', playerId: player.id });
     } else if (flame) {
       player.alive = false;
-      const owners = [...new Set(flame.owners ?? [])].filter((owner) => owner !== player.id);
-      state.events.push({ type: 'playerHit', playerId: player.id, killers: owners });
+      const allOwners = [...new Set(flame.owners ?? [])];
+      // O barril do pirata não é de nenhum jogador: quem morre nele só conta a morte (como num evento do cenário).
+      const owners = allOwners.filter((owner) => owner !== player.id && owner !== PIRATE_ID);
+      const byKeg = owners.length === 0 && allOwners.includes(PIRATE_ID);
+      state.events.push({ type: 'playerHit', playerId: player.id, killers: owners, ...(byKeg && { crushed: true }) });
       dropPowerups(state, player);
       for (const owner of owners) {
         const killer = state.players.find((p) => p.id === owner);

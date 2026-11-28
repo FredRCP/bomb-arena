@@ -1,16 +1,15 @@
 import {
-  PIRATE_FIRST_TICKS, PIRATE_KEG_EVERY_TICKS, PIRATE_KEG_FUSE_TICKS, PIRATE_MAX, PIRATE_RESPAWN_TICKS, PIRATE_SPEED, PIRATE_STAY_TICKS, PIRATE_WARN_TICKS,
+  PIRATE_FIRST_TICKS, PIRATE_KEG_EVERY_TICKS, PIRATE_KEG_FUSE_TICKS, PIRATE_KEG_RANGE, PIRATE_MAX, PIRATE_OWNER, PIRATE_RESPAWN_TICKS, PIRATE_SPEED, PIRATE_STAY_TICKS, PIRATE_WARN_TICKS,
   TIDE_CRATES, TIDE_FIRST_TICKS, TIDE_FLOOD_TICKS, TIDE_PERIOD_TICKS, TIDE_PUSH, TIDE_WARN_TICKS, TIDE_WIDTH,
   TREASURE_FIRST_TICKS, TREASURE_RESPAWN_TICKS, TREASURE_STAY_TICKS,
 } from '../config/hazards';
 import { cellIndex, getCell } from './arena';
 import { blockedCellsFor, walkThroughCellsFor } from './bombs';
-import { impact } from './extraHazards';
-import { applyItem, maybeHideItem } from './items';
+import { applyItem, EVENT_ITEM_GRACE_TICKS, maybeHideItem } from './items';
 import { movePlayer, stepDistanceOf } from './movement';
 import { createRng } from './random';
 import { move, walkable } from './scorpion';
-import type { GameState, PiratesState, TideState } from './types';
+import type { GameState, PiratesState, PlayerId, TideState } from './types';
 
 // Ilha dos Piratas (só regras; o desenho está em render/PiratesView.ts).
 // MARÉ: de tempos em tempos a água avisa (espuma), sobe por um lado da ilha por 8 s e empurra para o outro lado quem está nela; ao baixar, deixa caixotes novos na areia.
@@ -20,7 +19,7 @@ import type { GameState, PiratesState, TideState } from './types';
 export function createPirates(): PiratesState {
   return {
     tide: { phase: 'idle', timer: TIDE_FIRST_TICKS, side: 1, cycle: 0 },
-    crew: { timer: PIRATE_FIRST_TICKS, warning: null, list: [], kegs: [], nextId: 0 },
+    crew: { timer: PIRATE_FIRST_TICKS, warning: null, list: [], nextId: 0 },
     treasure: { timer: TREASURE_FIRST_TICKS, cell: null, ticks: 0, opened: 0 },
   };
 }
@@ -117,17 +116,24 @@ function updateCrew(state: GameState, crew: PiratesState['crew']): void {
     move(state, pirate, PIRATE_SPEED);
     const col = pirate.progress < 0.5 ? pirate.col : pirate.tcol;
     const row = pirate.progress < 0.5 ? pirate.row : pirate.trow;
-    if (state.flames.some((f) => f.ticksLeft > 0 && f.col === col && f.row === row)) {
+    // O pirata é imune ao fogo dos próprios barris: só morre por fogo de bomba de jogador.
+    if (state.flames.some((f) => f.ticksLeft > 0 && f.col === col && f.row === row && (f.owners ?? []).some((o) => (o as number) !== PIRATE_OWNER))) {
       crew.list.splice(crew.list.indexOf(pirate), 1);
       crew.timer = Math.max(crew.timer, PIRATE_RESPAWN_TICKS);
       state.events.push({ type: 'pirateKilled', col, row });
+      // Derrubado, o pirata deixa cair um item de fogo (+1 de alcance), poupado da explosão que o pegou.
+      if (!state.items.some((i) => i.col === col && i.row === row)) {
+        state.items.push({ col, row, kind: 'range', sparedUntil: state.tick + EVENT_ITEM_GRACE_TICKS });
+        state.events.push({ type: 'itemSpawned', col, row, kind: 'range' });
+      }
       continue;
     }
     pirate.kegIn -= 1;
     if (pirate.kegIn <= 0) {
       pirate.kegIn = PIRATE_KEG_EVERY_TICKS;
-      if (!crew.kegs.some((k) => k.col === col && k.row === row)) {
-        crew.kegs.push({ col, row, ticks: PIRATE_KEG_FUSE_TICKS });
+      if (!state.bombs.some((b) => b.col === col && b.row === row)) {
+        // Barril de pólvora = bomba comum de alcance 2 (mesmo fogo), sem dono; as bombas dos jogadores continuam contando só as deles.
+        state.bombs.push({ owner: PIRATE_OWNER as unknown as PlayerId, col, row, ticksLeft: PIRATE_KEG_FUSE_TICKS, range: PIRATE_KEG_RANGE, walkThrough: [], keg: true });
         state.events.push({ type: 'kegPlaced', col, row });
       }
     }
@@ -135,17 +141,6 @@ function updateCrew(state: GameState, crew: PiratesState['crew']): void {
     if (pirate.stay <= 0) {
       crew.list.splice(crew.list.indexOf(pirate), 1);
       state.events.push({ type: 'pirateLeft', col, row });
-    }
-  }
-  for (const keg of [...crew.kegs]) {
-    keg.ticks -= 1;
-    if (keg.ticks > 0) continue;
-    crew.kegs.splice(crew.kegs.indexOf(keg), 1);
-    for (const [dc, dr] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
-      const col = keg.col + dc;
-      const row = keg.row + dr;
-      if (getCell(state.arena, col, row) === 'wall') continue;
-      impact(state, col, row, 'cannon');
     }
   }
 }

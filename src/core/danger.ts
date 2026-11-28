@@ -114,15 +114,7 @@ export function buildHazards(state: GameState, extraBomb?: BombState, selfId?: P
     }
   }
 
-  // Ilha dos Piratas: barril de pólvora (explode em cruz) e a água da maré são perigos para a IA.
-  for (const keg of state.hazards?.pirates?.crew.kegs ?? []) {
-    for (const [dc, dr] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
-      const col = keg.col + dc;
-      const row = keg.row + dr;
-      if (col < 0 || row < 0 || col >= arena.cols || row >= arena.rows || getCell(arena, col, row) === 'wall') continue;
-      windows[cellIndex(arena, col, row)]!.push([Math.max(0, keg.ticks - 6), keg.ticks + 12]);
-    }
-  }
+  // Ilha dos Piratas: o barril de pólvora é uma bomba comum (já entra na conta); a IA só se afasta do pirata.
   for (const pirate of state.hazards?.pirates?.crew.list ?? []) {
     for (const [mc, mr] of [[pirate.col, pirate.row], [pirate.tcol, pirate.trow]] as const) {
       windows[cellIndex(arena, mc, mr)]!.push([0, 30]);
