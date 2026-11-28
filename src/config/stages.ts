@@ -168,6 +168,8 @@ const BIG: Record<string, [string, number]> = {
   playground: ['Parquinho Grande', 7],
   jungle: ['Selva Grande', 7],
   train: ['Trenzinho Grande', 7],
+  pirates: ['Ilha dos Piratas Grande', 7],
+  racing: ['Pista de Corrida Grande', 7],
 };
 
 /** A lista final: cada fase com versão grande aparece logo depois da versão normal. */

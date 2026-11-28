@@ -322,16 +322,16 @@ describe('menu: níveis', () => {
 });
 
 describe('menu: fase e resumo', () => {
-  it('a fase percorre a lista (21 fases, todas jogáveis)', () => {
+  it('a fase percorre a lista (23 fases, todas jogáveis)', () => {
     const menu = createMenu(DEFAULT_SETTINGS, 'stage');
     goTo(menu, 'stage');
-    const expected: Array<[string, boolean]> = [['Arena Clássica', true], ['Arena Clássica Grande', true], ['Fase do Gelo', true], ['Fase do Gelo Grande', true], ['Fase do Egito', true], ['Fase do Egito Grande', true], ['Templo Perdido', true], ['Templo Perdido Grande', true], ['Ilha dos Piratas', true], ['Fundo do Mar', true], ['Fundo do Mar Grande', true], ['Vulcão', true], ['Vulcão Grande', true], ['Selva', true], ['Selva Grande', true], ['Pista de Corrida', true], ['Canteiro de Obras', true], ['Parquinho', true], ['Parquinho Grande', true], ['Trenzinho', true], ['Trenzinho Grande', true]];
+    const expected: Array<[string, boolean]> = [['Arena Clássica', true], ['Arena Clássica Grande', true], ['Fase do Gelo', true], ['Fase do Gelo Grande', true], ['Fase do Egito', true], ['Fase do Egito Grande', true], ['Templo Perdido', true], ['Templo Perdido Grande', true], ['Ilha dos Piratas', true], ['Ilha dos Piratas Grande', true], ['Fundo do Mar', true], ['Fundo do Mar Grande', true], ['Vulcão', true], ['Vulcão Grande', true], ['Selva', true], ['Selva Grande', true], ['Pista de Corrida', true], ['Pista de Corrida Grande', true], ['Canteiro de Obras', true], ['Parquinho', true], ['Parquinho Grande', true], ['Trenzinho', true], ['Trenzinho Grande', true]];
     for (const [name, playable] of expected) {
       expect(describeRow(menu.settings, 'stage').value).toBe(name);
       expect(canStart(menu.settings)).toBe(playable);
       changeValue(menu, 1);
     }
-    expect(menu.settings.stage).toBe('classic'); // deu a volta nas 21 fases
+    expect(menu.settings.stage).toBe('classic'); // deu a volta nas 23 fases
   });
 
   it('stageIssue: celular não joga arena grande; fase pequena demais não comporta todos', () => {
