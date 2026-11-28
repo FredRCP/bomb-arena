@@ -214,6 +214,9 @@ export const PIRATE_SPEED = 0.026;
 export const PIRATE_STAY_TICKS = 22 * 60;
 export const PIRATE_KEG_EVERY_TICKS = 5 * 60;
 export const PIRATE_KEG_FUSE_TICKS = 150;
+/** Animação de largar o barril: o pirata para por este tempo e solta o barril no meio dela. */
+export const PIRATE_PLACE_TICKS = 40;
+export const PIRATE_PLACE_DROP_AT = 20;
 /** Baú do tesouro: aparece numa célula livre; quem pisa leva um prêmio raro. */
 export const TREASURE_FIRST_TICKS = 50 * 60;
 export const TREASURE_STAY_TICKS = 26 * 60;

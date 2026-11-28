@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { PIRATE_KEG_EVERY_TICKS, PIRATE_WARN_TICKS, TIDE_WARN_TICKS } from '../config/hazards';
+import { PIRATE_PLACE_TICKS, PIRATE_WARN_TICKS, TIDE_WARN_TICKS } from '../config/hazards';
 import { blastOf, cellIndex, tideColumns } from '../core';
 import type { BombState, GameState, PiratesState } from '../core';
 import { TILE_SIZE } from './ArenaRenderer';
@@ -32,7 +32,7 @@ export class PiratesView {
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
     this.g = scene.add.graphics().setDepth(9.1);
-    const names = ['keg', 'treasure', ...(['down', 'up', 'right'] as const).flatMap((d) => [`pirate_idle_${d}`, ...Array.from({ length: WALK }, (_, i) => `pirate_${d}${i + 1}`)])];
+    const names = ['keg', 'treasure', ...[1, 2, 3, 4].map((i) => `pirate_place${i}`), ...(['down', 'up', 'right'] as const).flatMap((d) => [`pirate_idle_${d}`, ...Array.from({ length: WALK }, (_, i) => `pirate_${d}${i + 1}`)])];
     this.spriteOk = names.every((n) => scene.textures.exists(this.key(n)));
     this.tideOk = scene.textures.exists(this.key('tide_water')) && scene.textures.exists(this.key('tide_foam'));
   }
@@ -144,7 +144,10 @@ export class PiratesView {
       else if (p.dy !== 0) Object.assign(known, { face: p.dy < 0 ? 'up' : 'down', flip: false });
       this.faces.set(p.id, known);
       const moving = p.dx !== 0 || p.dy !== 0;
-      const frame = moving ? `pirate_${known.face}${((Math.floor(t / 6) + p.id) % WALK) + 1}` : `pirate_idle_${known.face}`;
+      const placing = (p.placing ?? 0) > 0;
+      const placeFrame = Math.min(3, Math.floor((PIRATE_PLACE_TICKS - (p.placing ?? 0)) / 10));
+      const frame = placing ? `pirate_place${placeFrame + 1}` : moving ? `pirate_${known.face}${((Math.floor(t / 6) + p.id) % WALK) + 1}` : `pirate_idle_${known.face}`;
+      const flip = placing ? known.face === 'right' && known.flip : known.flip;
       let image = this.pirateImages.get(p.id);
       if (!image) {
         image = this.scene.add.image(cx, cy, this.key(frame)).setOrigin(0.5, 1).setDepth(9.1);
@@ -152,9 +155,7 @@ export class PiratesView {
       }
       image.setTexture(this.key(frame));
       const k = PIRATE_SHOW_HEIGHT / PIRATE_FRAME_H;
-      image.setScale(k * (known.flip ? -1 : 1), k).setPosition(cx, cy + 30);
-      // Ao soltar o barril ele dá um pulinho.
-      if (p.kegIn > PIRATE_KEG_EVERY_TICKS - 12) image.y -= 5;
+      image.setScale(k * (flip ? -1 : 1), k).setPosition(cx, cy + 30);
       g.fillStyle(0x000000, 0.22).fillEllipse(cx, cy + 28, 40, 12);
     }
     for (const [id, image] of this.pirateImages) {

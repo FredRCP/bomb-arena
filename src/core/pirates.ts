@@ -1,5 +1,5 @@
 import {
-  PIRATE_FIRST_TICKS, PIRATE_KEG_EVERY_TICKS, PIRATE_KEG_FUSE_TICKS, PIRATE_KEG_RANGE, PIRATE_MAX, PIRATE_OWNER, PIRATE_RESPAWN_TICKS, PIRATE_SPEED, PIRATE_STAY_TICKS, PIRATE_WARN_TICKS,
+  PIRATE_FIRST_TICKS, PIRATE_KEG_EVERY_TICKS, PIRATE_KEG_FUSE_TICKS, PIRATE_KEG_RANGE, PIRATE_MAX, PIRATE_OWNER, PIRATE_PLACE_DROP_AT, PIRATE_PLACE_TICKS, PIRATE_RESPAWN_TICKS, PIRATE_SPEED, PIRATE_STAY_TICKS, PIRATE_WARN_TICKS,
   TIDE_CRATES, TIDE_FIRST_TICKS, TIDE_FLOOD_TICKS, TIDE_PERIOD_TICKS, TIDE_PUSH, TIDE_WARN_TICKS, TIDE_WIDTH,
   TREASURE_FIRST_TICKS, TREASURE_RESPAWN_TICKS, TREASURE_STAY_TICKS,
 } from '../config/hazards';
@@ -88,6 +88,17 @@ function updateTide(state: GameState, tide: TideState): void {
   }
 }
 
+function killPirate(state: GameState, crew: PiratesState['crew'], pirate: PiratesState['crew']['list'][number], col: number, row: number): void {
+  crew.list.splice(crew.list.indexOf(pirate), 1);
+  crew.timer = Math.max(crew.timer, PIRATE_RESPAWN_TICKS);
+  state.events.push({ type: 'pirateKilled', col, row });
+  // Derrubado, o pirata deixa cair um item de fogo (+1 de alcance), poupado da explosão que o pegou.
+  if (!state.items.some((i) => i.col === col && i.row === row)) {
+    state.items.push({ col, row, kind: 'range', sparedUntil: state.tick + EVENT_ITEM_GRACE_TICKS });
+    state.events.push({ type: 'itemSpawned', col, row, kind: 'range' });
+  }
+}
+
 function updateCrew(state: GameState, crew: PiratesState['crew']): void {
   if (crew.list.length < PIRATE_MAX && !crew.warning) {
     crew.timer -= 1;
@@ -113,29 +124,48 @@ function updateCrew(state: GameState, crew: PiratesState['crew']): void {
     crew.timer = PIRATE_RESPAWN_TICKS;
   }
   for (const pirate of [...crew.list]) {
+    if (pirate.placing && pirate.placing > 0) {
+      // Parado, soltando o barril: no meio da animação o barril cai na casa dele.
+      pirate.placing -= 1;
+      if (pirate.placing === PIRATE_PLACE_DROP_AT) {
+        const col = Math.floor(pirate.x);
+        const row = Math.floor(pirate.y);
+        if (!state.bombs.some((b) => b.col === col && b.row === row)) {
+          state.bombs.push({ owner: PIRATE_OWNER as unknown as PlayerId, col, row, ticksLeft: PIRATE_KEG_FUSE_TICKS, range: PIRATE_KEG_RANGE, walkThrough: [], keg: true });
+          state.events.push({ type: 'kegPlaced', col, row });
+        }
+      }
+      pirate.stay -= 1;
+      if (pirate.stay <= 0) {
+        crew.list.splice(crew.list.indexOf(pirate), 1);
+        state.events.push({ type: 'pirateLeft', col: Math.floor(pirate.x), row: Math.floor(pirate.y) });
+      }
+      // O fogo ainda o derruba enquanto ele está parado (mesma regra de baixo).
+      const cc = Math.floor(pirate.x);
+      const rr = Math.floor(pirate.y);
+      if (state.flames.some((f) => f.ticksLeft > 0 && f.col === cc && f.row === rr && (f.owners ?? []).some((o) => (o as number) !== PIRATE_OWNER))) killPirate(state, crew, pirate, cc, rr);
+      continue;
+    }
     move(state, pirate, PIRATE_SPEED);
     const col = pirate.progress < 0.5 ? pirate.col : pirate.tcol;
     const row = pirate.progress < 0.5 ? pirate.row : pirate.trow;
     // O pirata é imune ao fogo dos próprios barris: só morre por fogo de bomba de jogador.
     if (state.flames.some((f) => f.ticksLeft > 0 && f.col === col && f.row === row && (f.owners ?? []).some((o) => (o as number) !== PIRATE_OWNER))) {
-      crew.list.splice(crew.list.indexOf(pirate), 1);
-      crew.timer = Math.max(crew.timer, PIRATE_RESPAWN_TICKS);
-      state.events.push({ type: 'pirateKilled', col, row });
-      // Derrubado, o pirata deixa cair um item de fogo (+1 de alcance), poupado da explosão que o pegou.
-      if (!state.items.some((i) => i.col === col && i.row === row)) {
-        state.items.push({ col, row, kind: 'range', sparedUntil: state.tick + EVENT_ITEM_GRACE_TICKS });
-        state.events.push({ type: 'itemSpawned', col, row, kind: 'range' });
-      }
+      killPirate(state, crew, pirate, col, row);
       continue;
     }
     pirate.kegIn -= 1;
     if (pirate.kegIn <= 0) {
       pirate.kegIn = PIRATE_KEG_EVERY_TICKS;
-      if (!state.bombs.some((b) => b.col === col && b.row === row)) {
-        // Barril de pólvora = bomba comum de alcance 2 (mesmo fogo), sem dono; as bombas dos jogadores continuam contando só as deles.
-        state.bombs.push({ owner: PIRATE_OWNER as unknown as PlayerId, col, row, ticksLeft: PIRATE_KEG_FUSE_TICKS, range: PIRATE_KEG_RANGE, walkThrough: [], keg: true });
-        state.events.push({ type: 'kegPlaced', col, row });
-      }
+      // Para o passo (fica no centro da casa em que está) e começa a largar o barril.
+      pirate.tcol = pirate.col = col;
+      pirate.trow = pirate.row = row;
+      pirate.progress = 0;
+      pirate.x = col + 0.5;
+      pirate.y = row + 0.5;
+      pirate.dx = 0;
+      pirate.dy = 0;
+      pirate.placing = PIRATE_PLACE_TICKS;
     }
     pirate.stay -= 1;
     if (pirate.stay <= 0) {

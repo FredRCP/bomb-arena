@@ -903,6 +903,8 @@ describe('Ilha dos Piratas: maré, piratas e tesouro', () => {
     const pirate = crew.list[0]!;
     pirate.kegIn = 1;
     runTicks(state, 3);
+    expect(pirate.placing).toBeGreaterThan(0); // parou para largar o barril
+    runTicks(state, 30);
     const keg = state.bombs.find((b) => b.keg)!;
     expect(keg).toBeTruthy();
     expect(keg.range).toBe(2);

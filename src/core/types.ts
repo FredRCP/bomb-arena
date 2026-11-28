@@ -185,7 +185,7 @@ export interface TideState {
 }
 export interface PiratesState {
   tide: TideState;
-  crew: { timer: number; warning: { col: number; row: number; ticks: number } | null; list: Array<ScorpionBody & { stay: number; kegIn: number }>; nextId: number };
+  crew: { timer: number; warning: { col: number; row: number; ticks: number } | null; list: Array<ScorpionBody & { stay: number; kegIn: number; /** Passos que faltam da animação de largar o barril (0 = andando). */ placing?: number }>; nextId: number };
   treasure: { timer: number; cell: { col: number; row: number } | null; ticks: number; opened: number };
 }
 

@@ -139,6 +139,7 @@ export function preloadThemes(scene: Phaser.Scene): void {
         add(`pirate_idle_${d}`, `pirate_idle_${d}.png`);
         for (let i = 1; i <= 6; i++) add(`pirate_${d}${i}`, `pirate_${d}${i}.png`);
       }
+      for (let i = 1; i <= 4; i++) add(`pirate_place${i}`, `pirate_place${i}.png`);
       add('cannon', 'cannon.png');
       add('cannon_fire', 'cannon_fire.png');
       add('keg', 'keg.png');
