@@ -11,6 +11,7 @@ export * from './hazards';
 export * from './mummy';
 export * from './scorpion';
 export * from './pirates';
+export * from './sea';
 export * from './sphinx';
 export * from './extraHazards';
 export * from './traffic';

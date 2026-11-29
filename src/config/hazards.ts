@@ -225,3 +225,23 @@ export const TREASURE_RESPAWN_TICKS = 48 * 60;
 export const PIRATE_OWNER = -1;
 /** Alcance do barril de pólvora: 2 casas em cruz, com o mesmo fogo das bombas comuns. */
 export const PIRATE_KEG_RANGE = 2;
+
+// Fundo do Mar: tubarão que cruza uma fileira (sombra avisa antes) e polvo que prende quem chega perto.
+export const SHARK_FIRST_TICKS = 45 * 60;
+export const SHARK_PERIOD_TICKS = 38 * 60;
+export const SHARK_WARN_TICKS = 120;
+/** Células por passo (a arena inteira em ~1,3 s). */
+export const SHARK_SPEED = 0.24;
+/** Distância (em células) do centro do tubarão em que ele pega alguém. */
+export const SHARK_HIT_HALF = 0.95;
+export const OCTOPUS_FIRST_TICKS = 28 * 60;
+export const OCTOPUS_RESPAWN_TICKS = 26 * 60;
+export const OCTOPUS_WARN_TICKS = 60;
+export const OCTOPUS_STAY_TICKS = 16 * 60;
+/** O polvo dá uma tentacolada a cada tanto tempo; a tentacolada dura SWING passos e acerta no passo HIT. */
+export const OCTOPUS_SWING_EVERY_TICKS = 4 * 60;
+export const OCTOPUS_SWING_TICKS = 50;
+export const OCTOPUS_HIT_AT = 20;
+/** Alcance da tentacolada (em células, do centro do polvo, nos dois eixos) e o tempo preso. */
+export const OCTOPUS_REACH = 1.45;
+export const OCTOPUS_GRAB_TICKS = 100;

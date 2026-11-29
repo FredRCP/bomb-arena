@@ -15,7 +15,7 @@ const FOG_BOLT_EVERY = 85;
 const FOG_BOLT_LIFE = 16;
 
 /** Largura do canhão em imagem, em pixels da arena. */
-const CANNON_SHOW_WIDTH = 185;
+const CANNON_SHOW_WIDTH = 160;
 
 export class ExtraHazardsView {
   private readonly g: Phaser.GameObjects.Graphics;
@@ -125,7 +125,8 @@ export class ExtraHazardsView {
     if (!hz) return;
     const t = state.tick;
 
-    for (const lane of hz.currents ?? []) {
+    const seaArt = this.scene.textures.exists(themeKey(themeById('sea'), 'current1')); // as setas desenhadas ficam por conta da SeaView
+    for (const lane of seaArt ? [] : hz.currents ?? []) {
       const set = new Set(lane.cells);
       for (const index of lane.cells) {
         const col = index % arena.cols;

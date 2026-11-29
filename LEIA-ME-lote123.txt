@@ -1,0 +1,3 @@
+LOTE 123 (depois do 122)
+Fundo do Mar: tubarao (sombra avisa 2 s, cruza a fileira, derruba e detona bombas), polvo (aparece, tentacolada prende 1,7 s, explosao o derruba e solta bomba) e correntezas novas com setas animadas.
+Testes: 663. Nao commitei nada.

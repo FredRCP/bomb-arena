@@ -338,6 +338,14 @@ export type GameEvent =
   | { type: 'cannonShot'; col: number; row: number }
   | { type: 'cannonImpact'; col: number; row: number }
   | { type: 'stunned'; playerId: PlayerId }
+  | { type: 'sharkWarn'; row: number }
+  | { type: 'sharkSwim'; row: number; dir: 1 | -1 }
+  | { type: 'octopusWarn'; col: number; row: number }
+  | { type: 'octopusAppeared'; col: number; row: number }
+  | { type: 'octopusSwing'; col: number; row: number }
+  | { type: 'octopusGrab'; playerId: PlayerId }
+  | { type: 'octopusKilled'; col: number; row: number }
+  | { type: 'octopusLeft'; col: number; row: number }
   | { type: 'pulled'; playerId: PlayerId; by: PlayerId }
   | { type: 'shocked'; playerId: PlayerId; by: PlayerId }
   | { type: 'stolen'; from: PlayerId; to: PlayerId; kind: ItemKind }
@@ -494,6 +502,8 @@ export interface HazardsState {
   scorpions?: ScorpionState;
   /** Ilha dos Piratas: maré, piratas e tesouro. */
   pirates?: PiratesState;
+  /** Fundo do Mar: tubarão e polvo. */
+  sea?: SeaState;
   /** Egito: a fúria da esfinge. */
   sphinxRage?: SphinxState;
   /** Células (índices) que começaram com bloco: é nelas que a neve faz blocos novos crescerem. */
@@ -554,6 +564,11 @@ export interface TrafficLane {
 export interface TrafficState {
   kind: TrafficKind;
   lanes: TrafficLane[];
+}
+
+export interface SeaState {
+  shark: { phase: 'idle' | 'warn' | 'swim'; timer: number; row: number; dir: 1 | -1; x: number; cycle: number };
+  octopus: { timer: number; phase: 'idle' | 'warn' | 'here'; col: number; row: number; ticks: number; swing: number; cycle: number };
 }
 
 export interface CurrentLane {
