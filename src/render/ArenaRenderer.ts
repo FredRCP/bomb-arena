@@ -647,6 +647,7 @@ export function drawEffects(g: Graphics, state: GameState, spriteFlames = false)
   if (!spriteFlames) drawFlames(g, state.flames, state.tick);
   for (const bomb of state.bombs) {
     if (bomb.keg) continue; // o barril de pólvora é desenhado pela PiratesView
+    if (state.hazards?.sea) continue; // no Fundo do Mar a SeaView desenha as minas
     const slide = slideOffset(state, bomb);
     const fly = flightOffset(bomb);
     drawBomb(g, bomb, state.tick, { x: slide.x + fly.x, y: slide.y + fly.y }, !!state.hazards?.currents, fly.lift);

@@ -13,8 +13,15 @@ const OVERRIDE_EXTENSIONS = ['ogg', 'mp3', 'wav'] as const;
 /** Sons de arquivo que existem em public/sfx e devem estar prontos antes do primeiro uso. */
 const PRELOAD = ['power-airplane', 'power-ghost'] as const;
 
+/** Os superpoderes são "um show à parte": saem bem mais altos que os outros efeitos (e a música abaixa um pouco). */
+export const POWER_BOOST = 2.2;
+
 export class Sfx {
   muted = false;
+  /** Canal dos superpoderes: ganho extra e um compressor para o volume alto não estourar. */
+  private powerBus: GainNode | null = null;
+  /** Ligado só enquanto um som de superpoder é montado: faz `output()` devolver o canal dos poderes. */
+  private routePower = false;
   /** Volume de 0 a 1 (o menu usa 0 a 10; veja setLevel). */
   private volume = 0.7;
   /** Ganho fixo dos efeitos: deixa o som geral um pouco mais baixo do que o nível do menu indica. */
@@ -43,7 +50,9 @@ export class Sfx {
         if (buffer) {
           const source = ctx.createBufferSource();
           source.buffer = buffer;
+          this.routePower = kind.startsWith('power-');
           source.connect(this.output(ctx));
+          this.routePower = false;
           source.start(now);
           return;
         }
@@ -51,7 +60,12 @@ export class Sfx {
         this.overrides.set(kind, null);
         void this.loadOverride(ctx, kind);
       }
-      this.synth(ctx, now, kind);
+      this.routePower = kind.startsWith('power-');
+      try {
+        this.synth(ctx, now, kind);
+      } finally {
+        this.routePower = false;
+      }
     } catch (error) {
       console.warn('[Bomb Arena] Não foi possível tocar o som:', error);
     }
@@ -126,6 +140,19 @@ export class Sfx {
   }
 
   private output(ctx: AudioContext): AudioNode {
+    if (this.routePower && this.master) {
+      if (!this.powerBus) {
+        const compressor = ctx.createDynamicsCompressor();
+        compressor.threshold.value = -10;
+        compressor.ratio.value = 6;
+        compressor.attack.value = 0.003;
+        compressor.release.value = 0.2;
+        this.powerBus = ctx.createGain();
+        this.powerBus.gain.value = POWER_BOOST;
+        this.powerBus.connect(compressor).connect(this.master);
+      }
+      return this.powerBus;
+    }
     return this.master ?? ctx.destination;
   }
 

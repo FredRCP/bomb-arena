@@ -125,8 +125,8 @@ export class ExtraHazardsView {
     if (!hz) return;
     const t = state.tick;
 
-    const seaArt = this.scene.textures.exists(themeKey(themeById('sea'), 'current1')); // as setas desenhadas ficam por conta da SeaView
-    for (const lane of seaArt ? [] : hz.currents ?? []) {
+    // No Fundo do Mar a correnteza é desenhada pela SeaView (água em movimento).
+    for (const lane of hz.sea ? [] : hz.currents ?? []) {
       const set = new Set(lane.cells);
       for (const index of lane.cells) {
         const col = index % arena.cols;

@@ -230,10 +230,10 @@ export const PIRATE_KEG_RANGE = 2;
 export const SHARK_FIRST_TICKS = 45 * 60;
 export const SHARK_PERIOD_TICKS = 38 * 60;
 export const SHARK_WARN_TICKS = 120;
-/** Células por passo (a arena inteira em ~1,3 s). */
-export const SHARK_SPEED = 0.24;
+/** Células por passo (a arena inteira em ~3 s). */
+export const SHARK_SPEED = 0.111;
 /** Distância (em células) do centro do tubarão em que ele pega alguém. */
-export const SHARK_HIT_HALF = 0.95;
+export const SHARK_HIT_HALF = 0.8;
 export const OCTOPUS_FIRST_TICKS = 28 * 60;
 export const OCTOPUS_RESPAWN_TICKS = 26 * 60;
 export const OCTOPUS_WARN_TICKS = 60;

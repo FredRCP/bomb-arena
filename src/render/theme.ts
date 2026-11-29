@@ -78,7 +78,7 @@ export const THEMES: Record<string, ThemeDef> = {
   egypt: { id: 'egypt', floors: true, wall: true, wallWidth: 62, blockVariants: 3, blockWidth: 62, rubble: false, background: true, chips: [0xf3d896, 0xe0b868, 0xb88f46], borderAllGlyphs: true, borderGlyphs: 22, pyramid: true, floorFull: true, quicksand: true, sphinx: true, scrolls: true, mummy: true, braziers: true },
   temple: { id: 'temple', floors: true, wall: true, wallWidth: 62, blockVariants: 3, blockWidth: 62, rubble: false, background: true, chips: [0xc9965c, 0x9b6b3a, 0x5f8f3f], island: true },
   pirates: { id: 'pirates', pirates: true, wallVariant: true, floors: true, wall: true, wallWidth: 62, blockVariants: 3, blockWidth: 62, rubble: false, background: true, chips: [0xb07a3c, 0x8a5a2a, 0xd9b36a] },
-  sea: { id: 'sea', floors: true, wall: true, wallWidth: 62, blockVariants: 3, blockWidth: 62, rubble: false, background: true, chips: [0xbdeeff, 0x7fd0f0, 0xe8fbff], bubbles: true, sea: true },
+  sea: { id: 'sea', wallVariant: true, floors: true, wall: true, wallWidth: 62, blockVariants: 3, blockWidth: 72, rubble: false, background: true, chips: [0xbdeeff, 0x7fd0f0, 0xe8fbff], bubbles: true, sea: true },
   volcano: { id: 'volcano', floors: true, wall: true, wallWidth: 72, blockVariants: 3, blockWidth: 68, rubble: false, background: true, chips: [0xff7a1a, 0x9a5a38, 0x2a2228], volcano: true, embers: true },
   jungle: { id: 'jungle', floors: true, wall: true, wallWidth: 62, blockVariants: 3, blockWidth: 62, rubble: false, background: true, chips: [0x4c8f2f, 0x2f6b1f, 0x9bd16b] },
   racing: { id: 'racing', floors: true, wall: true, wallWidth: 62, blockVariants: 3, blockWidth: 62, rubble: false, background: true, chips: [0xe03131, 0xf1f3f5, 0x343a40] },
@@ -161,7 +161,7 @@ export function preloadThemes(scene: Phaser.Scene): void {
     if (theme.sea) {
       for (let i = 1; i <= 6; i++) add(`shark${i}`, `shark${i}.png`);
       for (let i = 1; i <= 5; i++) add(`octopus${i}`, `octopus${i}.png`);
-      for (let i = 1; i <= 4; i++) add(`current${i}`, `current${i}.png`);
+      add('mine', 'mine.png');
     }
     if (theme.deck) add('deck', 'deck.png');
     if (theme.volcano) {

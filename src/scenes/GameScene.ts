@@ -48,7 +48,7 @@ import { HazardsView } from '../render/HazardsView';
 import { MummyView } from '../render/MummyView';
 import { ScorpionView } from '../render/ScorpionView';
 import { PiratesView } from '../render/PiratesView';
-import { SeaView } from '../render/SeaView';
+import { SeaView, swayBlocks } from '../render/SeaView';
 import { SphinxView } from '../render/SphinxView';
 import { BraziersView } from '../render/BraziersView';
 import { ElephantView } from '../render/ElephantView';
@@ -97,6 +97,9 @@ const PREROLL_TICKS = 150;
 
 /** Tempo que o resultado da última rodada fica na tela antes de o pódio aparecer sozinho. */
 const MATCH_END_PODIUM_DELAY_MS = 2500;
+
+/** Quanto a música abaixa (0 a 1) quando alguém usa um superpoder. */
+const POWER_MUSIC_DUCK = 0.4;
 
 export class GameScene extends Phaser.Scene {
   private gameState!: GameState;
@@ -690,6 +693,11 @@ export class GameScene extends Phaser.Scene {
       if (event.type === 'cannonImpact') heard.add('explode');
       if (event.type === 'powerUsed') {
         sfx.play(`power-${event.kind}`);
+        // A música abaixa um instante para o superpoder aparecer, e volta sozinha.
+        if (this.countdownTicks === 0) {
+          music.setDuck(POWER_MUSIC_DUCK);
+          music.fadeDuckTo(1, 1800);
+        }
         this.showPowerLabel(event.playerId, POWER_LABELS[event.kind]);
       }
       if (event.type === 'sphinxHit') {
@@ -801,7 +809,10 @@ export class GameScene extends Phaser.Scene {
     this.mummyView?.update(this.gameState);
     this.scorpionView?.update(this.gameState);
     this.piratesView?.update(this.gameState);
-    this.seaView?.update(this.gameState);
+    if (this.seaView) {
+      this.seaView.update(this.gameState);
+      swayBlocks(this.blocksView, this.gameState);
+    }
     this.sphinxView?.update(this.gameState);
     this.braziersView?.update();
     this.iceBlockView?.update(this.gameState);
