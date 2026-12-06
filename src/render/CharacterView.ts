@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { CHARACTERS, characterImagePath, spriteImagePath } from '../characters/characters';
-import { LOSE_VISIBLE_TICKS, MOVING_GRACE_TICKS, WALK_CYCLE_TILES, SPRITE_EXTRAS, SPRITE_POSES, BOMB_POSE_TICKS, chooseSpriteFrame, loseAlpha } from '../characters/poses';
+import { LOSE_VISIBLE_TICKS, MOVING_GRACE_TICKS, WALK_CYCLE_TILES, SPRITE_EXTRAS, SPRITE_POSES, BOMB_POSE_TICKS, SING_FILES, singFrame, chooseSpriteFrame, loseAlpha } from '../characters/poses';
 import type { Direction } from '../core/types';
 import type { CharacterDef } from '../characters/characters';
 import { COLORS } from './palette';
@@ -17,7 +17,7 @@ export function preloadCharacters(scene: Phaser.Scene): void {
     if (!character.custom) continue;
     scene.load.image(textureKey(character), characterImagePath(character)); // com sprites, é o rosto normal
     if (!character.sprites) continue;
-    for (const name of [...SPRITE_POSES, ...SPRITE_EXTRAS.filter((extra) => extra !== 'face')]) {
+    for (const name of [...SPRITE_POSES, ...(character.singing ? SING_FILES : []), ...SPRITE_EXTRAS.filter((extra) => extra !== 'face')]) {
       scene.load.image(`${textureKey(character)}-${name}`, spriteImagePath(character, name));
     }
   }
@@ -266,6 +266,8 @@ export interface SpritePlayer {
   y: number;
   facing: Direction;
   alive: boolean;
+  /** Cantando (Ceci): mostra a dança. */
+  singTicks?: number;
 }
 
 /**
@@ -290,7 +292,8 @@ export function animateSprite(scene: Phaser.Scene, view: Phaser.GameObjects.Cont
   const dead = mode === 'play' && !player.alive;
   data.deadTicks = dead ? data.deadTicks + 1 : 0;
   const moving = tick - data.lastMoveTick <= MOVING_GRACE_TICKS;
-  const frame = chooseSpriteFrame({ alive: player.alive, mode, facing: player.facing, moving, walkPhase: data.walkPhase, tick, bombUntil: data.bombUntil });
+  let frame = chooseSpriteFrame({ alive: player.alive, mode, facing: player.facing, moving, walkPhase: data.walkPhase, tick, bombUntil: data.bombUntil });
+  if (mode === 'play' && player.alive && (player.singTicks ?? 0) > 0 && scene.textures.exists(`char-${data.id}-sing-1`)) frame = { pose: `sing-${singFrame(tick)}` as typeof frame.pose, flipX: false };
   let key = `char-${data.id}-${frame.pose}`;
   if (!scene.textures.exists(key)) key = `char-${data.id}-idle-down`; // arte incompleta: cai na pose parada
   if (key !== data.pose) {

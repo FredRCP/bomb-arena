@@ -36,7 +36,7 @@ export function step(state: GameState, intents: Intents = {}): void {
   if (state.round.phase === 'over') return;
 
   for (const player of state.players) {
-    const frozen = (player.frozenTicks ?? 0) > 0;
+    const frozen = (player.frozenTicks ?? 0) > 0 || (player.singTicks ?? 0) > 0;
     if (player.alive && !frozen && intents[player.id]?.placeBomb) placeBomb(state, player);
     if (player.alive && !frozen && intents[player.id]?.special) useSpecial(state, player);
     if (player.alive && !frozen && intents[player.id]?.power) usePower(state, player);
@@ -44,7 +44,7 @@ export function step(state: GameState, intents: Intents = {}): void {
   }
 
   for (const player of state.players) {
-    let move = (player.frozenTicks ?? 0) > 0 ? null : intents[player.id]?.move ?? null;
+    let move = (player.frozenTicks ?? 0) > 0 || (player.singTicks ?? 0) > 0 ? null : intents[player.id]?.move ?? null;
     if (move === null && player.slide && (player.frozenTicks ?? 0) > 0) player.slide = null;
     // Controles invertidos (item ruim): esquerda vira direita, cima vira baixo.
     if (move !== null && player.invertTicks > 0) move = OPPOSITE[move];
@@ -114,7 +114,11 @@ function tickEffects(state: GameState): void {
     if ((player.sprintTicks ?? 0) > 0) player.sprintTicks! -= 1;
     if ((player.invisibleTicks ?? 0) > 0) player.invisibleTicks! -= 1;
     if ((player.frozenTicks ?? 0) > 0) player.frozenTicks! -= 1;
-    else if (player.stunned) player.stunned = false;
+    else {
+      if (player.stunned) player.stunned = false;
+      if (player.hypnotized) player.hypnotized = false;
+    }
+    if ((player.singTicks ?? 0) > 0) player.singTicks! -= 1;
     if (player.shieldTicks > 0) player.shieldTicks -= 1;
     if (player.heroTicks > 0) player.heroTicks -= 1;
   }

@@ -1,7 +1,7 @@
 // Sons provisórios, sintetizados na hora (sem arquivos de áudio, sem direitos autorais).
 // Ficam fora do core: som é apresentação, a regra do jogo não depende dele.
 
-export type PowerSfx = 'power-elephant' | 'power-airplane' | 'power-shield' | 'power-freeze' | 'power-stork' | 'power-confuse' | 'power-ghost' | 'power-jump' | 'power-sprint' | 'power-slime' | 'power-invisible' | 'power-twinbombs' | 'power-fog' | 'power-magnet' | 'power-decoys';
+export type PowerSfx = 'power-elephant' | 'power-airplane' | 'power-shield' | 'power-freeze' | 'power-stork' | 'power-confuse' | 'power-ghost' | 'power-jump' | 'power-sprint' | 'power-slime' | 'power-invisible' | 'power-twinbombs' | 'power-fog' | 'power-magnet' | 'power-decoys' | 'power-song';
 export type SfxKind = 'place' | 'explode' | 'hit' | 'win' | 'lose' | 'pickup' | 'tick' | 'confirm' | 'fanfare' | 'sad' | 'cannon' | 'horn' | PowerSfx;
 
 /**
@@ -387,6 +387,13 @@ export class Sfx {
         // Boing de mola.
         this.sweep(ctx, t, 'sine', 180, 720, 0.12, 0.17);
         this.sweep(ctx, t + 0.12, 'sine', 720, 240, 0.22, 0.15, [28, 40]);
+        break;
+      }
+      case 'power-song': {
+        // Canto: melodia original, suave e brilhante, subindo em arpejo (com vibrato) sobre um acorde.
+        [523, 659, 784, 988, 1175, 988].forEach((f, i) => this.sweep(ctx, t + i * 0.13, 'sine', f, f * 1.01, 0.34, 0.13, [5, 8]));
+        [262, 330, 392].forEach((f) => this.sweep(ctx, t, 'triangle', f, f, 0.9, 0.06));
+        this.hiss(ctx, t + 0.1, 'highpass', 7000, 5000, 0.6, 0.03);
         break;
       }
       case 'power-sprint': {

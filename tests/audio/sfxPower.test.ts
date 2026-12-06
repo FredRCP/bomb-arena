@@ -20,7 +20,7 @@ function fake(store: Record<string, unknown> = {}): any {
   });
 }
 
-const ALL: PowerSfx[] = ['power-elephant', 'power-airplane', 'power-shield', 'power-freeze', 'power-stork', 'power-confuse', 'power-ghost', 'power-jump', 'power-sprint', 'power-slime', 'power-invisible', 'power-twinbombs', 'power-fog', 'power-magnet', 'power-decoys'];
+const ALL: PowerSfx[] = ['power-elephant', 'power-airplane', 'power-shield', 'power-freeze', 'power-stork', 'power-confuse', 'power-ghost', 'power-jump', 'power-sprint', 'power-slime', 'power-invisible', 'power-twinbombs', 'power-fog', 'power-magnet', 'power-decoys', 'power-song'];
 
 function installAudio(): { sounds: () => number; gains: Array<Record<string, unknown>> } {
   let sounds = 0;

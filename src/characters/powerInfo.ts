@@ -20,6 +20,7 @@ export const POWER_INFO: Readonly<Record<string, PowerInfo>> = {
   glaucio: { name: 'CONFUSÃO', what: 'Inverte os controles de todos os outros por 10 s.', story: 'Ninguém sabe como, mas perto do Glauceste a esquerda vira direita.' },
   pipoca: { name: 'SÓSIAS', what: '4 sósias andam pela arena por 10 s; acertar uma só dá pontos.', story: 'A Pipoca estoura em quatro e ninguém sabe qual é a de verdade.' },
   bolt: { name: 'TURBO', what: 'Corre na velocidade máxima por 10 s e dá choque em quem está a 5 casas.', story: 'Um raio com pernas: quando dispara, o chão faz faísca e todo mundo para.' },
+  ceci: { name: 'HIPNOSE', what: 'Canta e hipnotiza quem está a 6 casas: ficam paradinhos por 4 s.', story: 'A Ceci solta a voz e todo mundo esquece até de correr.' },
   musgo: { name: 'GOSMA', what: 'Espalha gosma 3 casas para cada lado; quem pisa fica bem lento.', story: 'O Musgo cresce por onde passa, e tudo que ele toca fica grudento.' },
   violeta: { name: 'INVISÍVEL', what: 'Fica invisível por 10 s.', story: 'A Violeta some no meio da bagunça e reaparece onde ninguém espera.' },
   fagulha: { name: 'CHUVA DE BOMBAS', what: 'Joga 7 bombas em casas sorteadas perto dela, cada uma com um pavio.', story: 'Pequena, quente e impaciente: a Fagulha acende tudo ao mesmo tempo.' },

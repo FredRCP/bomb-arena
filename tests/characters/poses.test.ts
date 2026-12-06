@@ -62,3 +62,13 @@ describe('loseAlpha', () => {
     expect(loseAlpha(LOSE_VISIBLE_TICKS)).toBe(0);
   });
 });
+
+describe('dança de cantar', () => {
+  it('passa pelos 8 quadros em ciclo', async () => {
+    const { singFrame, SING_STEP_TICKS } = await import('../../src/characters/poses');
+    const seen = new Set<number>();
+    for (let t = 0; t < SING_STEP_TICKS * 8; t++) seen.add(singFrame(t));
+    expect([...seen].sort()).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(singFrame(SING_STEP_TICKS * 8)).toBe(1);
+  });
+});

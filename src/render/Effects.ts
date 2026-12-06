@@ -1,5 +1,5 @@
-import { SHOCK_FADE_TICKS, SHOCK_GROW_TICKS } from '../config/powers';
-import { shockRadius } from '../core/shockwave';
+import { SHOCK_FADE_TICKS } from '../config/powers';
+import { shockGrowTicks, shockRadius } from '../core/shockwave';
 import Phaser from 'phaser';
 import type { GameEvent, GameState } from '../core';
 import { MUMMY_WRAP_TICKS } from '../config/hazards';
@@ -20,7 +20,7 @@ const SMOKE_COLORS = [0x6c6f7a, 0x8a8d99, 0xa4a7b3] as const;
 const DUST_COLOR = 0xe8dcc0;
 
 /** Cor do brilho de cada superpoder. */
-const POWER_COLORS = { shield: 0x74c0fc, freeze: 0x9be7ff, stork: 0xe599f7, confuse: 0xb2f2bb, ghost: 0xced4da, jump: 0xffd43b, sprint: 0x2dc7ff, slime: 0x7ed957, invisible: 0xb388ff, twinbombs: 0xff6b35, fog: 0xdee2e6, magnet: 0xff6b6b, decoys: 0xffe066 } as const;
+const POWER_COLORS = { shield: 0x74c0fc, freeze: 0x9be7ff, stork: 0xe599f7, confuse: 0xb2f2bb, ghost: 0xced4da, jump: 0xffd43b, sprint: 0x2dc7ff, slime: 0x7ed957, invisible: 0xb388ff, twinbombs: 0xff6b35, fog: 0xdee2e6, magnet: 0xff6b6b, decoys: 0xffe066, song: 0xff9ed8 } as const;
 
 export class Effects {
   private readonly particles = new ParticleSystem();
@@ -57,6 +57,10 @@ export class Effects {
         const p = state.players.find((q) => q.id === event.playerId);
         if (p) this.powerBurst(p.x * TILE_SIZE, p.y * TILE_SIZE - 10, POWER_COLORS[event.kind]);
         if (event.kind === 'confuse') for (const q of state.players) if (q.alive && q.id !== event.playerId && q.invertTicks > 0) this.stars(q.x * TILE_SIZE, q.y * TILE_SIZE - 30);
+      }
+      if (event.type === 'hypnotized') {
+        const q = state.players.find((o) => o.id === event.playerId);
+        if (q) this.powerBurst(q.x * TILE_SIZE, q.y * TILE_SIZE - 20, 0xff9ed8);
       }
       if (event.type === 'shocked') {
         this.arcs.push({ fromId: event.by, toId: event.playerId, until: state.tick + 36 });
@@ -101,7 +105,7 @@ export class Effects {
     if (!this.scene.textures.exists('stun')) return false;
     for (const p of state.players) {
       let image = this.stunImages.get(p.id);
-      const on = p.alive && !!p.stunned && (p.frozenTicks ?? 0) > 0;
+      const on = p.alive && !!p.stunned && (p.frozenTicks ?? 0) > 0 && !p.hypnotized;
       if (!on) {
         image?.setVisible(false);
         continue;
@@ -129,10 +133,30 @@ export class Effects {
     for (const wave of state.shockwaves ?? []) {
       const owner = state.players.find((p) => p.id === wave.owner);
       if (!owner) continue;
-      const r = shockRadius(wave.ticks) * TILE_SIZE;
-      const fade = wave.ticks > SHOCK_GROW_TICKS ? 1 - (wave.ticks - SHOCK_GROW_TICKS) / SHOCK_FADE_TICKS : 1;
+      const r = shockRadius(wave.ticks, wave.song) * TILE_SIZE;
+      const grow = shockGrowTicks(wave);
+      const fade = wave.ticks > grow ? 1 - (wave.ticks - grow) / SHOCK_FADE_TICKS : 1;
       const cx = owner.x * TILE_SIZE;
       const cy = owner.y * TILE_SIZE;
+      if (wave.song) {
+        // Canto da Ceci: ondas suaves rosa/douradas e notinhas girando na borda.
+        g.fillStyle(0xffb6e6, 0.14 * fade).fillCircle(cx, cy, r);
+        for (const [width, color, alpha, off] of [[8, 0xff9ed8, 0.4, 0], [3, 0xfff3b0, 0.95, 0], [2.5, 0xffffff, 0.6, -r * 0.18]] as const) {
+          if (r + off < 4) continue;
+          g.lineStyle(width, color, alpha * fade);
+          g.strokeCircle(cx, cy, r + off + 3 * Math.sin(state.tick * 0.25));
+        }
+        for (let k = 0; k < 10; k++) {
+          const a = state.tick * 0.03 + (k / 10) * Math.PI * 2;
+          const nx = cx + Math.cos(a) * r;
+          const ny = cy + Math.sin(a) * r;
+          g.fillStyle(k % 2 === 0 ? 0xffe066 : 0xff7ac8, fade);
+          g.fillCircle(nx, ny, 7);
+          g.fillRect(nx + 5, ny - 20, 3, 20);
+          g.fillTriangle(nx + 8, ny - 20, nx + 18, ny - 14, nx + 8, ny - 12);
+        }
+        continue;
+      }
       g.fillStyle(0x7fdcff, 0.16 * fade).fillCircle(cx, cy, r);
       for (const [width, color, alpha] of [[9, 0x4fc3ff, 0.45], [3.5, 0xffffff, 1]] as const) {
         g.lineStyle(width, color, alpha * fade);
@@ -147,6 +171,34 @@ export class Effects {
           else g.lineTo(x, y);
         }
         g.strokePath();
+      }
+    }
+    // Hipnotizados (canto da Ceci): espiral rosa girando sobre a cabeça e notinhas subindo e sumindo, todos no mesmo ritmo.
+    for (const q of state.players) {
+      if (!q.alive || !q.hypnotized || (q.frozenTicks ?? 0) <= 0) continue;
+      const cx = q.x * TILE_SIZE;
+      const cy = q.y * TILE_SIZE - 80;
+      g.lineStyle(3, 0xff5fb8, 0.95);
+      g.beginPath();
+      for (let k = 0; k <= 36; k++) {
+        const a = k * 0.55 + state.tick * 0.18;
+        const rr = 2 + k * 0.5;
+        const x = cx + Math.cos(a) * rr;
+        const y = cy + 12 + Math.sin(a) * rr * 0.55;
+        if (k === 0) g.moveTo(x, y);
+        else g.lineTo(x, y);
+      }
+      g.strokePath();
+      for (let k = 0; k < 3; k++) {
+        const life = ((state.tick + k * 26) % 78) / 78; // 0..1: nasce na cabeça, sobe e some
+        const nx = cx + (k - 1) * 20 + Math.sin(state.tick * 0.12 + k * 2) * 7;
+        const ny = cy - 6 - life * 46;
+        const alpha = Math.min(1, (1 - life) * 1.6);
+        g.fillStyle(k === 1 ? 0xff7ac8 : 0xffe066, alpha);
+        g.fillCircle(nx, ny, 5);
+        g.fillRect(nx + 3, ny - 18, 2.5, 18);
+        if (k !== 1) g.fillTriangle(nx + 5.5, ny - 18, nx + 14, ny - 12, nx + 5.5, ny - 9);
+        else g.fillRect(nx + 3, ny - 18, 10, 3);
       }
     }
     // Choque do Bolt: raios em zigue-zague até quem levou.
@@ -196,7 +248,7 @@ export class Effects {
           g.fillStyle(0xffffff, 0.8).fillTriangle(fx + 17, fy + 22, fx + 8, fy + 24, fx + 17, fy + 12);
         }
       }
-      if (!p.alive || (p.invertTicks <= 0 && p.slowTicks <= 0 && (!p.stunned || stunImage))) continue;
+      if (!p.alive || p.hypnotized || (p.invertTicks <= 0 && p.slowTicks <= 0 && (!p.stunned || stunImage))) continue;
       const cx = p.x * TILE_SIZE;
       const cy = p.y * TILE_SIZE - 44;
       for (let k = 0; k < 3; k++) {

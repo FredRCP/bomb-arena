@@ -685,6 +685,11 @@ export function drawEffects(g: Graphics, state: GameState, spriteFlames = false)
 /** Qualquer coisa que se move e se esconde (o desenho do jogador é um Container). */
 type Movable = { setPosition(x: number, y: number): unknown; setVisible(value: boolean): unknown; setAlpha(value: number): unknown; setScale?(x: number, y?: number): unknown; setAngle?(degrees: number): unknown; getData?(key: string): unknown };
 
+/** Hipnotizados pela Ceci balançam de um lado para o outro, todos no mesmo ritmo (a mesma fase para todos). */
+export function hypnoSway(player: PlayerState, tick: number): number {
+  return player.hypnotized ? Math.sin(tick * 0.12) * 9 : 0;
+}
+
 /** Onde cada desenho estava no passo anterior (para saber se o personagem sem corpo inteiro está andando). */
 const lastSeen = new WeakMap<object, { x: number; y: number; lean: number }>();
 /** Personagens que flutuam: andam sem quicar. */
@@ -711,6 +716,7 @@ export function syncPlayerView(view: Movable, player: PlayerState, arena?: Arena
   if (isSpriteView(view)) {
     view.setVisible(animateSprite(view.scene, view, player, tick, celebrate ? 'win' : 'play'));
     view.setAlpha(playerAlpha(player, tick));
+    view.setAngle?.(hypnoSway(player, tick));
     return;
   }
   // Personagem de uma imagem só (Pipoca, Bolt, Tique...): sem poses de corpo inteiro, então andando ele quica, achata e balança
@@ -736,7 +742,7 @@ export function syncPlayerView(view: Movable, player: PlayerState, arena?: Arena
     view.setAngle?.(wave * 5);
   } else {
     view.setScale?.(1, 1);
-    view.setAngle?.(LEANERS.has(id) ? lean : 0);
+    view.setAngle?.((LEANERS.has(id) ? lean : 0) + hypnoSway(player, tick));
   }
   // Quem foi atingido some; o resultado da rodada aparece pela tela de resultado.
   view.setVisible(player.alive);

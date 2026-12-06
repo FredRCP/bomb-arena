@@ -104,12 +104,16 @@ export interface PlayerState {
   frozenTicks?: number;
   /** Parado por pancada (veículo, pedra...) e não por gelo: o desenho mostra estrelinhas em vez de bloco de gelo. */
   stunned?: boolean;
+  /** Hipnotizado pelo canto da Ceci: parado, balançando no ritmo da música (com notinhas em cima). */
+  hypnotized?: boolean;
+  /** Ceci cantando: passos que faltam (ela fica parada dançando; a música dura enquanto ela canta). */
+  singTicks?: number;
   /** Superpoder do personagem e a carga dele (0 a POWER_CHARGE_TICKS). Ausente = sem poder. */
   power?: { kind: PowerKind; charge: number };
 }
 
 /** Superpoderes que existem: o elefantinho da Ana. */
-export type PowerKind = 'elephant' | 'airplane' | 'shield' | 'freeze' | 'stork' | 'confuse' | 'ghost' | 'jump' | 'sprint' | 'slime' | 'invisible' | 'twinbombs' | 'fog' | 'magnet' | 'decoys';
+export type PowerKind = 'elephant' | 'airplane' | 'shield' | 'freeze' | 'stork' | 'confuse' | 'ghost' | 'jump' | 'sprint' | 'slime' | 'invisible' | 'twinbombs' | 'fog' | 'magnet' | 'decoys' | 'song';
 
 /** Elefantinho em disparada: o centro dele (em células) e a direção. */
 /** Porta de um iglu: de onde saem as bolas de neve e os pinguins, com os passos até a próxima saída e quantas já saíram. */
@@ -298,6 +302,8 @@ export interface ShockwaveState {
   ticks: number;
   /** Quem já levou o choque deste círculo. */
   hit: PlayerId[];
+  /** Canto da Ceci: círculo maior e mais lento que hipnotiza (em vez de dar choque). */
+  song?: boolean;
 }
 
 /** Sósia da Pipoca: parece o dono, anda de célula em célula e some quando o tempo acaba ou uma chama a pega. */
@@ -348,6 +354,7 @@ export type GameEvent =
   | { type: 'octopusLeft'; col: number; row: number }
   | { type: 'pulled'; playerId: PlayerId; by: PlayerId }
   | { type: 'shocked'; playerId: PlayerId; by: PlayerId }
+  | { type: 'hypnotized'; playerId: PlayerId; by: PlayerId }
   | { type: 'stolen'; from: PlayerId; to: PlayerId; kind: ItemKind }
   | { type: 'decoysSpawned'; owner: PlayerId }
   | { type: 'decoyKilled'; id: number; owner: PlayerId; killers: PlayerId[] }

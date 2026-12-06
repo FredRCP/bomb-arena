@@ -23,6 +23,8 @@ export interface CharacterDef {
   sprites?: boolean;
   /** Ajuste fino do tamanho do corpo na arena (1 = padrão), para igualar o tamanho da cabeça entre artes diferentes. */
   spriteScale?: number;
+  /** Tem a dança de cantar (sing-1..8) além das poses comuns. */
+  singing?: boolean;
   /** Desenho no meio do corpo (só nos personagens genéricos): o raio do Bolt. */
   emblem?: 'bolt';
   /** Superpoder do personagem (carrega sozinho e é solto com o botão de poder). */
@@ -38,6 +40,7 @@ export const CHARACTERS: readonly CharacterDef[] = [
   { id: 'filippe', name: 'Filippe', color: 0x38d9a9, hat: 'headband', custom: true, sprites: true, spriteScale: 0.92, power: 'ghost' },
   { id: 'waleska', name: 'Wal', color: 0xe599f7, hat: 'crown', custom: true, sprites: true, power: 'stork' },
   { id: 'glaucio', name: 'Glauceste', color: 0xadb5bd, hat: 'cap', custom: true, sprites: true, power: 'confuse' },
+  { id: 'ceci', name: 'Ceci', color: 0xffe066, hat: 'none', custom: true, sprites: true, singing: true, power: 'song' },
   { id: 'pipoca', name: 'Pipoca', color: 0xff5c8a, hat: 'antenna', custom: true, power: 'decoys' },
   { id: 'bolt', name: 'Bolt', color: 0xffd43b, hat: 'horns', custom: true, emblem: 'bolt', power: 'sprint' },
   { id: 'musgo', name: 'Musgo', color: 0x7ed957, hat: 'leaf', custom: true, power: 'slime' },

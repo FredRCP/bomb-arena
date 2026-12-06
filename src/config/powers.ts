@@ -54,6 +54,12 @@ export const SHOCK_GROW_TICKS = 72;
 export const SHOCK_FADE_TICKS = 12;
 /** Quem o círculo alcança fica imobilizado por 3 s. */
 export const SHOCK_TICKS = 180;
+/** Canto da Ceci: o círculo de música varre a arena inteira (SONG_RADIUS casas em 1,5 s) e hipnotiza todo mundo. */
+export const SONG_RADIUS = 30;
+export const SONG_GROW_TICKS = 90;
+/** A Ceci canta e dança parada por 4 s; os hipnotizados ficam parados até 1 s depois dela parar de cantar. */
+export const SONG_SING_TICKS = 240;
+export const SONG_HEADSTART_TICKS = 60;
 /** Musgo: gosma em 3 células em cada direção; quem pisa (menos ela) fica na velocidade mínima. Dura 10 s. */
 export const SLIME_CELLS = 3;
 export const SLIME_TICKS = 10 * 60;
@@ -85,6 +91,7 @@ export const POWER_LABELS = {
   twinbombs: 'CHUVA DE BOMBAS!',
   fog: 'NEBLINA!',
   magnet: 'ÍMÃ!',
+  song: 'HIPNOSE!',
 } as const;
 
 /** Magnetron (o robô ímã): puxa para perto dele os jogadores até este raio (em células) e arranca 1 powerup do mais próximo (cai no cenário). */

@@ -22,6 +22,15 @@ const RUN_FILES = (['down', 'up', 'right'] as const).flatMap((dir) =>
 const BOMB_FILES = (['side', 'front'] as const).flatMap((kind) =>
   Array.from({ length: BOMB_FRAMES }, (_, i) => `bomb-${kind}-${i + 1}` as const),
 );
+/** Dança de quem canta (Ceci): 8 quadros em ciclo, só para personagens com `singing: true` (public/characters/<id>/sing-N.png). */
+export const SING_FRAMES = 8;
+export const SING_FILES = Array.from({ length: SING_FRAMES }, (_, i) => `sing-${i + 1}` as const);
+/** Quadro da dança: um quadro novo a cada SING_STEP_TICKS passos. */
+export const SING_STEP_TICKS = 6;
+export function singFrame(tick: number): number {
+  return (Math.floor(tick / SING_STEP_TICKS) % SING_FRAMES) + 1;
+}
+
 /** Todas as imagens de pose de um personagem com sprites (public/characters/<id>/<nome>.png). */
 export const SPRITE_POSES = ['idle-down', 'idle-up', 'idle-right', 'win', 'lose', ...RUN_FILES, ...BOMB_FILES] as const;
 export type SpritePose = (typeof SPRITE_POSES)[number];

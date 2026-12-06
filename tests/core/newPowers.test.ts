@@ -26,11 +26,11 @@ const use = (state: GameState, me: PlayerState): void => {
 };
 
 describe('Poderes: carga e personagens', () => {
-  it('carrega em 50 s e todos os 14 personagens têm poder', () => {
+  it('carrega em 50 s e todos os 15 personagens têm poder', () => {
     expect(POWER_CHARGE_TICKS).toBe(50 * 60);
-    expect(CHARACTERS).toHaveLength(14);
+    expect(CHARACTERS).toHaveLength(15);
     for (const c of CHARACTERS) expect(c.power, c.id).toBeDefined();
-    expect(new Set(CHARACTERS.map((c) => c.power)).size).toBe(14);
+    expect(new Set(CHARACTERS.map((c) => c.power)).size).toBe(15);
   });
 
   it('Fred: teletransporta para uma célula livre e fica invencível por 10 s', () => {
@@ -159,6 +159,39 @@ describe('Poderes: carga e personagens', () => {
     expect(other.stunned).toBe(true);
     expect(other.frozenTicks ?? 0).toBeGreaterThan(90);
     expect(me.sprintTicks ?? 0).toBeGreaterThan(0);
+  });
+
+  it('Ceci: o canto alcança a arena toda e hipnotiza todo mundo, que acorda junto 1 s depois dela', () => {
+    const { state, me, other } = setup('song');
+    other.x = me.x + 9;
+    other.y = me.y + 6;
+    use(state, me);
+    expect(me.singTicks).toBeGreaterThan(235);
+    expect(other.frozenTicks ?? 0).toBe(0);
+    for (let i = 0; i < 100; i++) step(state);
+    expect(other.hypnotized).toBe(true);
+    expect(other.stunned).toBe(true);
+    // ela termina de cantar e, 1 s depois, o hipnotizado volta ao normal
+    for (let i = 0; i < 140; i++) step(state);
+    expect(me.singTicks).toBe(0);
+    expect(other.hypnotized).toBe(true);
+    for (let i = 0; i < 75; i++) step(state);
+    expect(other.hypnotized).toBeFalsy();
+    expect(other.frozenTicks ?? 0).toBe(0);
+  });
+
+  it('Ceci: fica parada enquanto canta; escudo protege da hipnose', () => {
+    const { state, me, other } = setup('song');
+    other.x = me.x + 3;
+    other.y = me.y;
+    other.shieldTicks = 600;
+    const x = me.x;
+    use(state, me);
+    for (let i = 0; i < 60; i++) step(state, { [me.id]: { move: 'down' } });
+    expect(me.x).toBe(x);
+    for (let i = 0; i < 60; i++) step(state);
+    expect(other.frozenTicks ?? 0).toBe(0);
+    expect(other.hypnotized).toBeFalsy();
   });
 
   it('Bolt: quem está além de 5 células não leva choque', () => {

@@ -1,4 +1,4 @@
-import { AIRPLANE_BOMBS, AIRPLANE_DROP_TICKS, AIRPLANE_END_SCALE, AIRPLANE_ENTRY_TICKS, AIRPLANE_FIRST_DROP, AIRPLANE_LAPS, AIRPLANE_LAP_TICKS, CONFUSE_POWER_TICKS, FOG_POWER_TICKS, GHOST_HALO_RADIUS, GHOST_HALO_TICKS, FREEZE_PLAYER_TICKS, STORK_SHIELD_TICKS, INVISIBLE_POWER_TICKS, JUMP_CELLS, SLIME_CELLS, SLIME_TICKS, SPRINT_POWER_TICKS, FAGULHA_BOMBS, FAGULHA_FUSE_MAX, FAGULHA_FUSE_MIN, FAGULHA_RADIUS, ELEPHANT_MAX_BLOCKS, ELEPHANT_SPEED, POWER_CHARGE_TICKS, SHIELD_POWER_TICKS, STORK_FAR_ITEMS, STORK_ITEMS, STORK_RADIUS, FREEZE_POWER_TICKS, GHOST_POWER_TICKS, MAGNET_RADIUS, MAGNET_STEALS, MAGNET_DROP_RADIUS, } from '../config/powers';
+import { AIRPLANE_BOMBS, AIRPLANE_DROP_TICKS, AIRPLANE_END_SCALE, AIRPLANE_ENTRY_TICKS, AIRPLANE_FIRST_DROP, AIRPLANE_LAPS, AIRPLANE_LAP_TICKS, CONFUSE_POWER_TICKS, FOG_POWER_TICKS, GHOST_HALO_RADIUS, GHOST_HALO_TICKS, FREEZE_PLAYER_TICKS, STORK_SHIELD_TICKS, INVISIBLE_POWER_TICKS, JUMP_CELLS, SLIME_CELLS, SLIME_TICKS, SPRINT_POWER_TICKS, FAGULHA_BOMBS, FAGULHA_FUSE_MAX, FAGULHA_FUSE_MIN, FAGULHA_RADIUS, ELEPHANT_MAX_BLOCKS, ELEPHANT_SPEED, POWER_CHARGE_TICKS, SHIELD_POWER_TICKS, STORK_FAR_ITEMS, STORK_ITEMS, STORK_RADIUS, FREEZE_POWER_TICKS, GHOST_POWER_TICKS, MAGNET_RADIUS, MAGNET_STEALS, MAGNET_DROP_RADIUS, SONG_SING_TICKS } from '../config/powers';
 import { THROW_FLIGHT_TICKS } from '../config/bombs';
 import { spawnShockwave } from './shockwave';
 import { cellIndex, getCell, isTunnel } from './arena';
@@ -146,6 +146,9 @@ function usePersonalPower(state: GameState, player: PlayerState, kind: Exclude<P
   } else if (kind === 'sprint') {
     player.sprintTicks = SPRINT_POWER_TICKS;
     spawnShockwave(state, player); // círculo de choque que cresce até 5 células e imobiliza 3 s quem alcança
+  } else if (kind === 'song') {
+    player.singTicks = SONG_SING_TICKS; // a Ceci canta e dança parada; o círculo de música hipnotiza a arena toda
+    spawnShockwave(state, player, true);
   } else if (kind === 'invisible') {
     player.invisibleTicks = INVISIBLE_POWER_TICKS;
   } else if (kind === 'slime') {
@@ -462,6 +465,8 @@ export function aiShouldUsePower(state: GameState, player: PlayerState): boolean
       return enemies.some((p) => Math.abs(p.x - player.x) + Math.abs(p.y - player.y) <= 4);
     case 'twinbombs':
       return enemies.some((p) => Math.abs(p.x - player.x) + Math.abs(p.y - player.y) <= 5);
+    case 'song':
+      return enemies.some((p) => Math.abs(p.x - player.x) + Math.abs(p.y - player.y) <= 9);
     case 'fog':
       return enemies.some((p) => Math.abs(p.x - player.x) + Math.abs(p.y - player.y) <= 8);
     case 'magnet':
