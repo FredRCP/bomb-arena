@@ -166,13 +166,13 @@ describe('Poderes: carga e personagens', () => {
     other.x = me.x + 9;
     other.y = me.y + 6;
     use(state, me);
-    expect(me.singTicks).toBeGreaterThan(235);
+    expect(me.singTicks).toBeGreaterThan(175);
     expect(other.frozenTicks ?? 0).toBe(0);
     for (let i = 0; i < 100; i++) step(state);
     expect(other.hypnotized).toBe(true);
     expect(other.stunned).toBe(true);
     // ela termina de cantar e, 1 s depois, o hipnotizado volta ao normal
-    for (let i = 0; i < 140; i++) step(state);
+    for (let i = 0; i < 80; i++) step(state);
     expect(me.singTicks).toBe(0);
     expect(other.hypnotized).toBe(true);
     for (let i = 0; i < 75; i++) step(state);
