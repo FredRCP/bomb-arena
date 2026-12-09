@@ -6,6 +6,8 @@ import { ASSET_VERSION } from '../config/assetVersion';
 
 export interface ThemeDef {
   id: string;
+  /** Selva: copas de árvores por cima dos jogadores (CanopyView). */
+  canopies?: boolean;
   /** Efeito 3D da borda: sombra no piso junto das paredes externas e frisos de luz (desenhado em código). */
   frameFx?: boolean;
   /** Moldura em imagem (frame15.png, frame19.png: arena inteira, só o anel de borda pintado). */
@@ -80,7 +82,7 @@ export const THEMES: Record<string, ThemeDef> = {
   pirates: { id: 'pirates', pirates: true, wallVariant: true, floors: true, wall: true, wallWidth: 62, blockVariants: 3, blockWidth: 62, rubble: false, background: true, chips: [0xb07a3c, 0x8a5a2a, 0xd9b36a] },
   sea: { id: 'sea', wallVariant: true, floors: true, wall: true, wallWidth: 62, blockVariants: 3, blockWidth: 72, rubble: false, background: true, chips: [0xbdeeff, 0x7fd0f0, 0xe8fbff], bubbles: true, sea: true },
   volcano: { id: 'volcano', floors: true, wall: true, wallWidth: 72, blockVariants: 3, blockWidth: 68, rubble: false, background: true, chips: [0xff7a1a, 0x9a5a38, 0x2a2228], volcano: true, embers: true },
-  jungle: { id: 'jungle', floors: true, wall: true, wallWidth: 62, blockVariants: 3, blockWidth: 62, rubble: false, background: true, chips: [0x4c8f2f, 0x2f6b1f, 0x9bd16b] },
+  jungle: { id: 'jungle', canopies: true, floors: true, wall: true, wallWidth: 62, blockVariants: 3, blockWidth: 62, rubble: false, background: true, chips: [0x4c8f2f, 0x2f6b1f, 0x9bd16b] },
   racing: { id: 'racing', floors: true, wall: true, wallWidth: 62, blockVariants: 3, blockWidth: 62, rubble: false, background: true, chips: [0xe03131, 0xf1f3f5, 0x343a40] },
   construction: { id: 'construction', floors: true, wall: true, wallWidth: 62, blockVariants: 3, blockWidth: 62, rubble: false, background: true, chips: [0xc0522d, 0xe8a85a, 0x8a8f98] },
   playground: { id: 'playground', floors: true, wall: true, wallWidth: 62, blockVariants: 3, blockWidth: 62, rubble: false, background: true, chips: [0xf4d58d, 0xe0b868, 0xff8fab] },

@@ -97,12 +97,12 @@ export class MenuScene extends Phaser.Scene {
     }
     // A turma: três de cada lado (o Lucas, pequenininho, fica perto dos botões).
     const crew: Array<[string, number, number]> = [
-      ['fred', 105, 640], ['vanessa', 255, 690], ['ana-julia', 395, 650],
-      ['filippe', 1105, 650], ['waleska', 1235, 690], ['glaucio', 1365, 640], ['ceci', 1500, 690],
-      ['lucas', 520, 720],
+      ['fred', 90, 640], ['vanessa', 225, 690], ['ana-julia', 365, 650],
+      ['filippe', 1140, 650], ['waleska', 1270, 690], ['glaucio', 1400, 640], ['ceci', 1515, 690],
+      ['lucas', 490, 720],
     ];
     crew.forEach(([id, x, y], index) => {
-      const art = addCardArt(this, characterById(id), 0, 0, 52, (id === 'lucas' ? 225 : id === 'ana-julia' || id === 'filippe' ? 255 : 330) * (id === 'fred' ? 0.9 : id === 'vanessa' ? 0.81 : id === 'waleska' ? 0.855 : id === 'ceci' ? 0.9 : id === 'ana-julia' || id === 'filippe' ? 0.9 : 1));
+      const art = addCardArt(this, characterById(id), 0, 0, 52, (id === 'lucas' ? 202 : id === 'ana-julia' || id === 'filippe' ? 255 : 330) * (id === 'fred' ? 0.9 : id === 'vanessa' ? 0.81 : id === 'waleska' ? 0.855 : id === 'ceci' ? 0.66 : id === 'ana-julia' ? 0.81 : id === 'filippe' ? 0.9 : 1));
       art.setPosition(ox + x, oy + y).setDepth(-20).setAlpha(0);
       this.tweens.add({ targets: art, alpha: 1, duration: 400, delay: 150 + index * 110 });
       bob(art, 12, 800 + index * 90, 500 + index * 100);

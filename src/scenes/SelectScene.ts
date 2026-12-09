@@ -15,7 +15,7 @@ import { POWER_INFO, SUPER_HOW } from '../characters/powerInfo';
 
 const FONT = 'system-ui, "Segoe UI", Roboto, sans-serif';
 /** Ajuste do tamanho da arte na escolha (1 = padrão): Lucas -15%, Ana e Filippe -10%. */
-const CARD_ART_SCALE: Record<string, number> = { lucas: 0.85, 'ana-julia': 0.9, filippe: 0.9, vanessa: 0.95, waleska: 0.9 };
+const CARD_ART_SCALE: Record<string, number> = { lucas: 0.765, 'ana-julia': 0.81, filippe: 0.81, vanessa: 0.95, waleska: 0.9, ceci: 0.77 };
 const CARD_W = 184;
 const CARD_H = 250;
 const GAP = 12;

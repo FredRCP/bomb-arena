@@ -49,6 +49,7 @@ import { MummyView } from '../render/MummyView';
 import { ScorpionView } from '../render/ScorpionView';
 import { PiratesView } from '../render/PiratesView';
 import { SeaView, swayBlocks } from '../render/SeaView';
+import { CanopyView } from '../render/CanopyView';
 import { SphinxView } from '../render/SphinxView';
 import { BraziersView } from '../render/BraziersView';
 import { ElephantView } from '../render/ElephantView';
@@ -122,6 +123,7 @@ export class GameScene extends Phaser.Scene {
   private scorpionView: ScorpionView | null = null;
   private piratesView: PiratesView | null = null;
   private seaView: SeaView | null = null;
+  private canopyView: CanopyView | null = null;
   private sphinxView: SphinxView | null = null;
   private braziersView: BraziersView | null = null;
   private iceBlockView: IceBlockView | null = null;
@@ -275,6 +277,7 @@ export class GameScene extends Phaser.Scene {
     this.scorpionView = this.gameState.hazards?.scorpions ? new ScorpionView(this) : null;
     this.piratesView = this.gameState.hazards?.pirates ? new PiratesView(this) : null;
     this.seaView = this.gameState.hazards?.sea ? new SeaView(this) : null;
+    this.canopyView = theme.canopies ? new CanopyView(this, this.gameState) : null;
     this.sphinxView = this.gameState.hazards?.sphinxRage ? new SphinxView(this) : null;
     this.braziersView = theme.braziers ? new BraziersView(this, this.gameState.arena, theme) : null;
     this.elephantView = new ElephantView(this);
@@ -809,6 +812,7 @@ export class GameScene extends Phaser.Scene {
     this.mummyView?.update(this.gameState);
     this.scorpionView?.update(this.gameState);
     this.piratesView?.update(this.gameState);
+    this.canopyView?.update(this.gameState);
     if (this.seaView) {
       this.seaView.update(this.gameState);
       swayBlocks(this.blocksView, this.gameState);
